@@ -87,6 +87,9 @@ def main(path):
 
     pan = [x for x in pulses(ev["PWM_PAN"], 1) if 500e3 < x[1] < 3e6]
     stat("PWM_PAN_PERIOD", [b[0] - a[0] for a, b in zip(pan, pan[1:])])
+    near = {us: [w / 1000 for _, w in pan if abs(w / 1000 - us) <= 10] for us in (1000, 1500, 2000)}
+    print("PWM_PAN_WIDTH " + " ".join(f"{us}:n={len(v)},min={min(v):.1f},max={max(v):.1f}" if v else f"{us}:n=0"
+                                      for us, v in near.items()))
     st = [s for s, _ in pan]
     rx = uart(ev["UART_RX"])
     marks = [s for k, (s, _, b) in enumerate(rx) if b == 10 and (k == 0 or s - rx[k - 1][1] > 1e6)]

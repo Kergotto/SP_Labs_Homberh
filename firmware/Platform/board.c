@@ -196,8 +196,12 @@ void board_btn_irq(void)
 static int btn_take(uint32_t *t, uint32_t *gap)
 {
   __disable_irq();
-  if (cycles() - btn_last_edge > SystemCoreClock / 1000u * 30u)
-    btn_high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
+  if (cycles() - btn_last_edge > SystemCoreClock / 1000u * 30u) {
+    uint8_t high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
+    /* фронт, що вже стоїть у прапорцях EXTI, обробить ISR зі старим рівнем */
+    if (!((EXTI->RPR1 | EXTI->FPR1) & BTN_MODE_Pin))
+      btn_high = high;
+  }
   int p = btn_pending;
   *t = btn_t;
   *gap = btn_gap;

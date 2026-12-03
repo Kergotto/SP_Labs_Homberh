@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Генерує сценарії Wokwi для ЛР3 у tools/scenarios/*.yaml."""
+import math
 import os
 import random
 
@@ -7,8 +8,11 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenarios")
 
 
 class S:
-    def __init__(self, name):
-        self.name, self.steps, self.t = name, ["  - wait-serial: 'REC scan'", "  - delay: 300ms"], 0
+    def __init__(self, name, boot=True):
+        self.name, self.steps, self.t = name, [], 0
+        if boot:
+            self.until("REC scan")
+            self.wait(300)
 
     def ser(self, text):
         self.steps.append(f"  - write-serial: [{', '.join(str(b) for b in text.encode())}]")
@@ -163,6 +167,68 @@ def power():
     return s
 
 
+# кут через вектор g: pitch = atan2(ax, az), roll = atan2(ay, az)
+def tilt(s, axis, deg):
+    s.ctl("imu", "accel" + axis, round(math.sin(math.radians(deg)), 4))
+    s.ctl("imu", "accelZ", round(math.cos(math.radians(deg)), 4))
+
+
+def fr():
+    s = S("s_fr")
+    for deg in (30, -30, 0):
+        tilt(s, "X", deg)
+        s.wait(2000)
+        s.ser("status\n")
+    for deg in (90, -90, 0):
+        tilt(s, "Y", deg)
+        s.wait(2000)
+        s.ser("status\n")
+    s.ctl("pot", "position", 0.5)
+    s.wait(300)
+    for deg in (2, 4, 6, 8, 0):
+        tilt(s, "Y", deg)
+        s.wait(1500)
+        s.ser("status\n")
+    for c in ("mode rec", "mode live", "zero", "foo", "mode xyz"):
+        s.ser(c + "\n")
+        s.wait(300)
+    s.report()
+    return s
+
+
+def rec60():
+    s = S("s_rec60")
+    s.ser("mode rec\n")
+    for k in range(31):
+        tilt(s, "Y", (20, -20, 0)[k % 3])
+        s.wait(2000)
+    s.ser("status\n")
+    tilt(s, "Y", 0)
+    s.ser("mode play\n")
+    s.wait(2000)
+    for _ in range(4):
+        s.ser("status\n")
+        s.wait(2000)
+    s.report()
+    return s
+
+
+# сенсор не готовий на старті: SDA притиснута до землі під час самотесту
+def boot():
+    s = S("s_boot", boot=False)
+    s.ctl("sdafault", "pressed", 1)
+    s.until("REC scan")
+    s.wait(500)
+    s.ctl("sdafault", "pressed", 0)
+    s.wait(1500)
+    s.ser("status\n")
+    tilt(s, "Y", 30)
+    s.wait(2000)
+    s.ser("status\n")
+    s.report()
+    return s
+
+
 def long_run(seconds=120):
     r = random.Random(7)
     s = S("s_long")
@@ -183,6 +249,7 @@ def long_run(seconds=120):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, long_run):
+    for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, long_run, fr, rec60,
+              boot):
         sc = f()
         print(f"{sc.name}: {sc.save() / 1000:.1f} s")
