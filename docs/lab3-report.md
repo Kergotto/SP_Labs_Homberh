@@ -492,6 +492,6 @@ static int btn_take(uint32_t *t, uint32_t *gap)
 
 ## 15 Відеозвіт
 
-Відео (Google Drive): посилання буде додано.
+Відео (Google Drive): https://drive.google.com/file/d/1vzoYsGLS7JESWoHEUeVqLQxpeTdcANyd/view?usp=sharing
 
 Зміст: схема Wokwi і прогін S3 – натискання кнопки під час запису і читання SD, перемикання режимів, рядки STATUS і T в UART; підсумок stats з джитером IMU, пропущеними періодами і затримкою реакції; запис аналізатора з docs/captures у PulseView – затримка 103.6 мс від натискання до реакції під час читання SD.
