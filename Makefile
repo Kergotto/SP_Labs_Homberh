@@ -21,7 +21,8 @@ build:
 
 # Форма B: «прошивка» = запуск симулятора Wokwi з новим ELF
 flash: build
-	$(WOKWI) . --timeout $(SIM_MS) --serial-log-file $(OUT)/uart.log --vcd-file $(OUT)/logic.vcd
+	$(WOKWI) . --timeout $(SIM_MS) --expect-text "tick 3" --fail-text HAL_ERROR \
+		--serial-log-file $(OUT)/uart.log --vcd-file $(OUT)/logic.vcd
 
 monitor:
 	$(WOKWI) . --interactive --timeout 600000
