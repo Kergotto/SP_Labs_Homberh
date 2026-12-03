@@ -34,7 +34,10 @@ make flash      # Wokwi CLI: симуляція з новим ELF; PASS – ря
 make test       # хостові тести і покриття (поріг 85 % рядків)
 make capture    # записи аналізатора → docs/captures/ (*.vcd, *.txt, *.timing.txt)
 make monitor    # інтерактивна консоль UART симулятора
+make scenarios  # ЛР3: сценарії S1–S3 і 6.2 → docs/metrics/ (лог UART і підсумок VCD)
 ```
+
+ЛР3: результати – [docs/metrics/results.md](docs/metrics/results.md), реєстр обмежень – [docs/limitations.md](docs/limitations.md), базова лінія для ЛР4 – [docs/baseline-lab4.md](docs/baseline-lab4.md), звіт – [docs/lab3-report.md](docs/lab3-report.md).
 
 Для `flash`, `capture` і `monitor` потрібні [wokwi-cli](https://docs.wokwi.com/wokwi-ci/cli-installation) і токен Wokwi CI у змінній `WOKWI_CLI_TOKEN` або у файлі `~/.wokwi_token`. У VS Code симуляцію запускає `F1 → Wokwi: Start Simulator`.
 
