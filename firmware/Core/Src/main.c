@@ -86,14 +86,6 @@ static void report(const char *what, HAL_StatusTypeDef s)
   printf("  %-22s %s\r\n", what, st_name(s));
 }
 
-/* HAL_I2C_Mem_Read (SOFTEND + повторний START) у Wokwi лишає ISR.BUSY = 1,
-   тому адреса регістра і дані йдуть окремими транзакціями зі STOP */
-static HAL_StatusTypeDef mpu_read(uint8_t reg, uint8_t *buf, uint16_t n)
-{
-  HAL_StatusTypeDef s = HAL_I2C_Master_Transmit(&hi2c1, MPU_ADDR, &reg, 1, 10);
-  return s != HAL_OK ? s : HAL_I2C_Master_Receive(&hi2c1, MPU_ADDR, buf, n, 10);
-}
-
 /* HAL_I2C_Master_Transmit завантажує TXDR ще до START, і модель Wokwi втрачає перший байт */
 static HAL_StatusTypeDef i2c_write(uint16_t addr, const uint8_t *d, uint8_t n)
 {
@@ -101,6 +93,7 @@ static HAL_StatusTypeDef i2c_write(uint16_t addr, const uint8_t *d, uint8_t n)
 
   if (I2C1->ISR & I2C_ISR_BUSY)
     return HAL_BUSY;
+  I2C1->ISR = I2C_ISR_TXE;
   I2C1->CR2 = addr | (n << I2C_CR2_NBYTES_Pos) | I2C_CR2_AUTOEND | I2C_CR2_START;
   while (!(I2C1->ISR & I2C_ISR_STOPF))
   {
@@ -112,6 +105,14 @@ static HAL_StatusTypeDef i2c_write(uint16_t addr, const uint8_t *d, uint8_t n)
   uint32_t nack = I2C1->ISR & I2C_ISR_NACKF;
   I2C1->ICR = I2C_ICR_STOPCF | I2C_ICR_NACKCF;
   return nack ? HAL_ERROR : HAL_OK;
+}
+
+/* HAL_I2C_Mem_Read (SOFTEND + повторний START) у Wokwi лишає ISR.BUSY = 1,
+   тому адреса регістра і дані йдуть окремими транзакціями зі STOP */
+static HAL_StatusTypeDef mpu_read(uint8_t reg, uint8_t *buf, uint16_t n)
+{
+  HAL_StatusTypeDef s = i2c_write(MPU_ADDR, &reg, 1);
+  return s != HAL_OK ? s : HAL_I2C_Master_Receive(&hi2c1, MPU_ADDR, buf, n, 10);
 }
 
 static HAL_StatusTypeDef mpu_write(uint8_t reg, uint8_t val)
