@@ -140,14 +140,12 @@ selftest_result_t selftest_run(app_t *a)
 {
   selftest_result_t r = {0, 0};
   out("SELFTEST BEGIN\r\n");
-  t_clock(a, &r);
-  t_i2c_nack(a, &r);
-  t_mpu(a, &r);
-  t_oled(a, &r);
-  t_sd(a, &r);
-  t_servo(a, &r);
-  t_pot(a, &r);
-  t_button(a, &r);
+  static void (*const t[])(app_t *, selftest_result_t *) = {t_clock, t_i2c_nack, t_mpu, t_oled,
+                                                           t_sd,    t_servo,    t_pot, t_button};
+  for (uint16_t i = 0; i < sizeof t / sizeof t[0]; i++) {
+    t[i](a, &r);
+    app_evt(a, EVT_ST_ITEM, i);
+  }
   out("SELFTEST END fail=%d pass=%d\r\n", r.fail, r.pass);
   return r;
 }

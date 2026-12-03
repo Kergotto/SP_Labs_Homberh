@@ -93,4 +93,5 @@ def main():
         print(f"UART_TX: найкоротший імпульс {us(m)} → {1e9 / m:.0f} біт/с")
 
 
-main()
+if __name__ == "__main__":
+    main()

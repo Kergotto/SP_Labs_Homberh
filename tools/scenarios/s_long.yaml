@@ -1,0 +1,1159 @@
+name: s_long
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 300ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1031ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 854ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1104ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 749ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 774ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1248ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 796ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1074ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1296ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 759ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1219ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 919ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 738ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 788ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1144ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1128ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 771ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 946ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 792ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1264ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1134ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 760ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1279ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 826ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 928ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1296ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 763ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1290ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1299ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1106ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 750ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 926ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 747ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1270ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 836ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 996ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1129ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 847ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1253ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 820ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1284ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1015ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1273ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 885ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 805ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1295ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1284ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 892ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1081ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 799ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1260ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 764ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1277ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 761ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 910ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1208ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1244ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1137ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1021ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1176ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1299ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1164ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1070ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1006ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 954ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 884ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 949ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 783ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1288ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1007ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1237ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1206ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1051ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1159ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 994ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 774ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 820ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1224ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1128ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 868ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1050ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 855ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1200ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1131ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 740ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 779ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1271ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1286ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1021ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1048ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1058ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1208ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1293ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 1167ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 770ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 795ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 976ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [101, 118, 116, 10]
+  - wait-serial: 'EVT END'
+  - delay: 100ms

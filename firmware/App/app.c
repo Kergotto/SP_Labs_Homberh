@@ -7,7 +7,7 @@
 extern const char fw_rev[];
 
 static const char *const evt_name[] = {"boot", "selftest", "loop", "imu_first", "btn", "mode", "sd_w",
-                                       "sd_w_done", "sd_r", "sd_r_done", "imu_fail", "imu_ok", "cmd", "rec_full"};
+                                       "sd_w_done", "sd_r", "sd_r_done", "imu_fail", "imu_ok", "cmd", "rec_full", "st_item"};
 
 void app_init(app_t *a, const board_t *b)
 {

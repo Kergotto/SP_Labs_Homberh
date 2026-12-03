@@ -1,0 +1,309 @@
+name: s2_nominal
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 300ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - write-serial: [109, 111, 100, 101, 32, 114, 101, 99, 10]
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 800ms
+  - write-serial: [10]
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: -250
+  - delay: 200ms
+  - set-control:
+      part-id: imu
+      name: rotationX
+      value: 0
+  - delay: 500ms
+  - write-serial: [109, 111, 100, 101, 32, 112, 108, 97, 121, 10]
+  - delay: 6000ms
+  - write-serial: [109, 111, 100, 101, 32, 108, 105, 118, 101, 10]
+  - delay: 300ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [101, 118, 116, 10]
+  - wait-serial: 'EVT END'
+  - delay: 100ms

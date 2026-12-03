@@ -54,6 +54,20 @@ static void test_sched_jitter_and_missed(void)
   TEST_ASSERT_EQUAL_UINT32(0, t.missed);
 }
 
+/* лічильник тактів 48 МГц переповнюється кожні 89 с */
+static void test_sched_counter_wrap(void)
+{
+  sched_t t;
+  uint32_t now = 0xFFFFFFFFu - 48 * 5000;
+  sched_init(&t, "imu", 10000, 48, now);
+  TEST_ASSERT_TRUE(sched_due(&t, now));
+  TEST_ASSERT_FALSE(sched_due(&t, now + 48 * 9000));
+  TEST_ASSERT_TRUE(sched_due(&t, now + 48 * 10000));
+  TEST_ASSERT_TRUE(sched_due(&t, now + 48 * 20100));
+  TEST_ASSERT_EQUAL_UINT32(0, t.missed);
+  TEST_ASSERT_EQUAL_INT32(48 * 100, t.jmax);
+}
+
 static void test_hist_bins(void)
 {
   TEST_ASSERT_EQUAL_UINT32(0, sched_hist_bin(100));
@@ -169,6 +183,7 @@ void run_loop(void)
   RUN_TEST(test_perf_min_avg_max);
   RUN_TEST(test_perf_avg_large_sum);
   RUN_TEST(test_sched_jitter_and_missed);
+  RUN_TEST(test_sched_counter_wrap);
   RUN_TEST(test_hist_bins);
   RUN_TEST(test_rec_crc_and_checks);
   RUN_TEST(test_ui_render);

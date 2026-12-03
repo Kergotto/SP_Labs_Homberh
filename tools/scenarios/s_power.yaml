@@ -1,0 +1,15 @@
+name: s_power
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [109, 111, 100, 101, 32, 114, 101, 99, 10]
+  - delay: 3000ms
+  - write-serial: [102, 97, 117, 108, 116, 32, 115, 100, 114, 101, 115, 101, 116, 10]
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [109, 111, 100, 101, 32, 112, 108, 97, 121, 10]
+  - delay: 1500ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - delay: 200ms

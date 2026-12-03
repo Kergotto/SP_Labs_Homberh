@@ -7,7 +7,7 @@ DOCKER   = docker run --rm -v $(CURDIR):/workspace -w /workspace --user $$(id -u
 WOKWI_CLI_TOKEN ?= $(shell cat $(HOME)/.wokwi_token 2>/dev/null)
 export WOKWI_CLI_TOKEN
 
-.PHONY: all image build flash monitor test capture clean
+.PHONY: all image build flash monitor test capture scenarios clean
 
 all: build
 
@@ -33,6 +33,10 @@ test:
 # записи логічного аналізатора → docs/captures/ (два варіанти підключення щупів)
 capture: build
 	sh tools/capture.sh
+
+# сценарії ЛР3 (S1–S3, відмови, точка зламу, тривалий прогін) → docs/metrics/
+scenarios: build
+	sh tools/run_scenarios.sh
 
 clean:
 	rm -rf $(OUT) tests/build
