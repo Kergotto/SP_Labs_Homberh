@@ -6,7 +6,7 @@ import sys
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "firmware")
 hdr = {d: {p.name for p in (root / d).glob("*.h")} for d in ("App", "Devices", "Platform")}
-std_ok = {"stdint.h", "stddef.h", "stdbool.h", "stdio.h", "string.h", "stdlib.h"}
+std_ok = {"stdint.h", "stddef.h", "stdbool.h", "stdarg.h", "stdio.h", "string.h", "stdlib.h"}
 rules = {
     "App": (hdr["App"] | hdr["Devices"] | {"board.h"}, std_ok),
     "Devices": (hdr["Devices"], std_ok),

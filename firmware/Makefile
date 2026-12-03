@@ -21,7 +21,8 @@ VENDOR_SRC = $(HAL_MODULES:%=Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_%.c) \
 OWN_SRC    = Core/Src/main.c Core/Src/stm32c0xx_it.c Core/Src/stm32c0xx_hal_msp.c \
              $(wildcard Platform/*.c Devices/*.c App/*.c)
 
-CFLAGS  = $(MCU) $(DEFS) $(INC) -std=gnu11 -Os -g -ffunction-sections -fdata-sections -MMD -MP
+FW_REV ?= unknown
+CFLAGS  = $(MCU) $(DEFS) $(INC) -std=gnu11 -Os -g -ffunction-sections -fdata-sections -MMD -MP -fstack-usage
 OWN_W   = -Wall -Wextra -Werror
 VENDOR_W = -w
 LDFLAGS = $(MCU) -specs=nano.specs -TProjects/STM32C031xx_FLASH.ld -lc -lm -lnosys \
@@ -31,11 +32,15 @@ OWN_OBJ    = $(OWN_SRC:%.c=$(BUILD)/%.o)
 VENDOR_C   = $(VENDOR_SRC:%.c=$(BUILD)/%.o)
 VENDOR_OBJ = $(VENDOR_C) $(BUILD)/startup.o
 
-.PHONY: all layers clean
+.PHONY: all layers clean FORCE
 all: layers $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).hex
 
 layers:
 	@python3 ../tools/check_layers.py .
+
+# хеш змінюється без зміни файлу, тому version.o збирається щоразу
+$(BUILD)/App/version.o: FORCE
+$(BUILD)/App/version.o: CFLAGS += -DFW_REV=\"$(FW_REV)\"
 
 $(OWN_OBJ): $(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)

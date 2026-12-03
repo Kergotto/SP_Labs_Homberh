@@ -14,8 +14,10 @@ all: build
 image:
 	docker build -t $(IMAGE) docker/
 
+FW_REV := $(shell git describe --always --dirty --abbrev=7 2>/dev/null || echo unknown)
+
 build:
-	$(DOCKER) make -C firmware -j4 all
+	$(DOCKER) make -C firmware -j4 all FW_REV=$(FW_REV)
 
 # Форма B: «прошивка» = запуск симулятора Wokwi з новим ELF; PASS – самотест без жодного FAIL
 flash: build

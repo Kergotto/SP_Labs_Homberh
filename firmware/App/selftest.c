@@ -1,12 +1,12 @@
-#include <stdio.h>
 #include <string.h>
 #include "selftest.h"
+#include "fmt.h"
 #include "teleop.h"
 
 /* формат рядка: ST <пристрій> <PASS|FAIL> ключ=значення ... */
 static void line(selftest_result_t *r, const char *dev, int ok, const char *kv)
 {
-  printf("ST %s %s %s\r\n", dev, ok ? "PASS" : "FAIL", kv);
+  out("ST %s %s %s\r\n", dev, ok ? "PASS" : "FAIL", kv);
   if (ok)
     r->pass++;
   else
@@ -39,7 +39,7 @@ int selftest_accel_plausible(int32_t norm_mg)
 static void t_clock(app_t *a, selftest_result_t *r)
 {
   char kv[40];
-  snprintf(kv, sizeof kv, "sysclk_hz=%lu", (unsigned long)a->b->sysclk_hz);
+  fmt_sn(kv, sizeof kv, "sysclk_hz=%lu", (unsigned long)a->b->sysclk_hz);
   line(r, "clock", a->b->sysclk_hz == 48000000u, kv);
 }
 
@@ -47,7 +47,7 @@ static void t_i2c_nack(app_t *a, selftest_result_t *r)
 {
   char kv[40];
   status_t s = a->b->i2c.write(a->b->i2c.ctx, SELFTEST_BAD_I2C, 0, 0);
-  snprintf(kv, sizeof kv, "addr=0x%02X expect=NACK got=%s", SELFTEST_BAD_I2C, status_str(s));
+  fmt_sn(kv, sizeof kv, "addr=0x%02X expect=NACK got=%s", SELFTEST_BAD_I2C, status_str(s));
   line(r, "i2c_nack", s == ST_NACK, kv);
 }
 
@@ -61,7 +61,7 @@ static void t_mpu(app_t *a, selftest_result_t *r)
     s = mpu6050_read(&a->imu, &raw);
   int32_t ax = mpu6050_accel_mg(raw.ax), ay = mpu6050_accel_mg(raw.ay), az = mpu6050_accel_mg(raw.az);
   int32_t n = teleop_norm_mg(ax, ay, az), t = mpu6050_temp_centi(raw.temp);
-  snprintf(kv, sizeof kv, "who=0x%02X acc_mg=%ld,%ld,%ld norm_mg=%ld temp_c=%ld.%02ld gyro_raw=%d,%d,%d st=%s", who,
+  fmt_sn(kv, sizeof kv, "who=0x%02X acc_mg=%ld,%ld,%ld norm_mg=%ld temp_c=%ld.%02ld gyro_raw=%d,%d,%d st=%s", who,
            (long)ax, (long)ay, (long)az, (long)n, (long)(t / 100), (long)(t < 0 ? -t : t) % 100, raw.gx, raw.gy,
            raw.gz, status_str(s));
   line(r, "mpu6050", s == ST_OK && selftest_accel_plausible(n) && t > -4000 && t < 8500, kv);
@@ -76,7 +76,8 @@ static void t_oled(app_t *a, selftest_result_t *r)
     selftest_frame_page(p, cols);
     s = ssd1306_page(&a->oled, p, cols);
   }
-  snprintf(kv, sizeof kv, "addr=0x%02X init_bytes=%u pages=%u st=%s", a->oled.addr, ssd1306_init_len,
+  a->oled_ok = s == ST_OK;
+  fmt_sn(kv, sizeof kv, "addr=0x%02X init_bytes=%u pages=%u st=%s", a->oled.addr, ssd1306_init_len,
            SSD1306_PAGES, status_str(s));
   line(r, "ssd1306", s == ST_OK, kv);
 }
@@ -96,9 +97,11 @@ static void t_sd(app_t *a, selftest_result_t *r)
     s = sd_read_block(&a->sd, SELFTEST_SD_LBA, rd);
   for (int i = 0; i < SD_BLOCK; i++)
     same += wr[i] == rd[i];
-  snprintf(kv, sizeof kv, "v2=%u hc=%u ocr=0x%08lX lba=%u match=%d/%d st=%s", a->sd.v2, a->sd.hc,
+  a->sd_ok = s == ST_OK && same == SD_BLOCK;
+  a->sd_st = s;
+  fmt_sn(kv, sizeof kv, "v2=%u hc=%u ocr=0x%08lX lba=%u match=%d/%d st=%s", a->sd.v2, a->sd.hc,
            (unsigned long)a->sd.ocr, SELFTEST_SD_LBA, same, SD_BLOCK, status_str(s));
-  line(r, "sdcard", s == ST_OK && same == SD_BLOCK, kv);
+  line(r, "sdcard", a->sd_ok, kv);
 }
 
 /* дві різні ширини імпульсу по 3 періоди – для запису аналізатором */
@@ -114,7 +117,7 @@ static void t_servo(app_t *a, selftest_result_t *r)
   servo_set_deg(&a->pan, 0);
   servo_set_deg(&a->tilt, 0);
   uint16_t mid = servo_get_us(&a->tilt);
-  snprintf(kv, sizeof kv, "pan_us=%u,%u tilt_us=%u", lo, hi, mid);
+  fmt_sn(kv, sizeof kv, "pan_us=%u,%u tilt_us=%u", lo, hi, mid);
   line(r, "servo", lo == SERVO_MIN_US && hi == SERVO_MAX_US && mid == SERVO_MID_US, kv);
 }
 
@@ -122,7 +125,7 @@ static void t_pot(app_t *a, selftest_result_t *r)
 {
   char kv[60];
   uint16_t v = a->b->adc_pot();
-  snprintf(kv, sizeof kv, "raw=%u mv=%lu deadzone_deg=%d", v, (unsigned long)teleop_pot_mv(v),
+  fmt_sn(kv, sizeof kv, "raw=%u mv=%lu deadzone_deg=%d", v, (unsigned long)teleop_pot_mv(v),
            teleop_deadzone_deg(v));
   line(r, "pot", v != ADC_ERROR, kv);
 }
@@ -136,7 +139,7 @@ static void t_button(app_t *a, selftest_result_t *r)
 selftest_result_t selftest_run(app_t *a)
 {
   selftest_result_t r = {0, 0};
-  printf("SELFTEST BEGIN\r\n");
+  out("SELFTEST BEGIN\r\n");
   t_clock(a, &r);
   t_i2c_nack(a, &r);
   t_mpu(a, &r);
@@ -145,6 +148,6 @@ selftest_result_t selftest_run(app_t *a)
   t_servo(a, &r);
   t_pot(a, &r);
   t_button(a, &r);
-  printf("SELFTEST END fail=%d pass=%d\r\n", r.fail, r.pass);
+  out("SELFTEST END fail=%d pass=%d\r\n", r.fail, r.pass);
   return r;
 }

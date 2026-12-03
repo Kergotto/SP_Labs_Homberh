@@ -9,13 +9,16 @@
     { "type": "wokwi-servo", "id": "pan", "top": 60, "left": 420, "attrs": { "horn": "single" } },
     { "type": "wokwi-servo", "id": "tilt", "top": 180, "left": 420, "attrs": { "horn": "double" } },
     { "type": "wokwi-potentiometer", "id": "pot", "top": 320, "left": -200, "attrs": { "value": "300" } },
-    { "type": "wokwi-pushbutton", "id": "btn", "top": 220, "left": -200, "attrs": { "color": "blue", "label": "MODE", "bounce": "0" } },
+    { "type": "wokwi-pushbutton", "id": "btn", "top": 220, "left": -200, "attrs": { "color": "blue", "label": "MODE" } },
+    { "type": "wokwi-pushbutton", "id": "sdafault", "top": 120, "left": -200, "attrs": { "color": "red", "label": "SDA-GND", "bounce": "0" } },
     { "type": "wokwi-microsd-card", "id": "sd", "top": 320, "left": 420, "attrs": {} },
     { "type": "wokwi-logic-analyzer", "id": "logic", "top": 470, "left": 380, "attrs": { "channelNames": "SCL,SDA,SCK,MOSI,MISO,SD_CS,UART_TX,PWM_PAN" } }
   ],
   "connections": [
     [ "$serialMonitor:TX", "nucleo:PA3", "", [] ],
     [ "$serialMonitor:RX", "nucleo:PA2", "", [] ],
+    [ "sdafault:1.l", "nucleo:PB9", "orange", [] ],
+    [ "sdafault:2.l", "nucleo:GND.1", "black", [] ],
 
     [ "imu:VCC", "nucleo:3V3.1", "red", [] ],
     [ "imu:GND", "nucleo:GND.1", "black", [] ],

@@ -11,8 +11,8 @@ static int32_t atan_q15(uint32_t t)
   return 45 * tt - p * k / 100;
 }
 
-/* без float: Cortex-M0+ не має FPU, програмна арифметика займає ~3 КБ flash */
-int16_t teleop_atan2_deg(int32_t y, int32_t x)
+/* без float: Cortex-M0+ не має FPU, програмна арифметика займає ~3 КБ flash; результат – градуси Q15 */
+static int32_t atan2_q15(int32_t y, int32_t x)
 {
   uint32_t ax = (uint32_t)(x < 0 ? -x : x), ay = (uint32_t)(y < 0 ? -y : y);
   int32_t r;
@@ -28,8 +28,31 @@ int16_t teleop_atan2_deg(int32_t y, int32_t x)
     r = 90 * Q15 - atan_q15(ax * Q15 / ay);
   if (x < 0)
     r = 180 * Q15 - r;
-  int16_t d = (int16_t)((r + Q15 / 2) >> 15);
-  return y < 0 ? (int16_t)-d : d;
+  return y < 0 ? -r : r;
+}
+
+int16_t teleop_atan2_deg(int32_t y, int32_t x)
+{
+  int32_t r = atan2_q15(y, x), d = ((r < 0 ? -r : r) + Q15 / 2) >> 15;
+  return (int16_t)(r < 0 ? -d : d);
+}
+
+/* 1000/32768 = 125/4096: без переповнення int32 до ±180° */
+int32_t teleop_atan2_mdeg(int32_t y, int32_t x)
+{
+  int32_t r = atan2_q15(y, x), d = ((r < 0 ? -r : r) * 125 + 2048) >> 12;
+  return r < 0 ? -d : d;
+}
+
+/* комплементарний фільтр у 0.001°: при кроці 2 % помилки залишок округлення < 0.05°;
+   0.01°/с × 0.1 мс / 1000 = 0.001° без int64 */
+int32_t teleop_comp_mdeg(int32_t prev, int32_t rate_mdps, uint32_t dt_us, int32_t acc_mdeg)
+{
+  if (dt_us > TELEOP_DT_MAX_US)
+    dt_us = TELEOP_DT_MAX_US;
+  int32_t p = rate_mdps / 10 * (int32_t)(dt_us / 100);
+  int32_t gyro = prev + (p + (p < 0 ? -500 : 500)) / 1000;
+  return (TELEOP_ALPHA * gyro + (100 - TELEOP_ALPHA) * acc_mdeg) / 100;
 }
 
 uint32_t teleop_isqrt(uint32_t v)
