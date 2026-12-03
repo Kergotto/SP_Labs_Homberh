@@ -12,3 +12,6 @@ build/
 _tools/
 *.log
 screenshot*.png
+!docs/captures/*.vcd
+firmware/Projects/Makefile
+tests/build/

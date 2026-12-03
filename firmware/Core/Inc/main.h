@@ -61,6 +61,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define POT_Pin GPIO_PIN_0
 #define POT_GPIO_Port GPIOA
+#define MARK_Pin GPIO_PIN_1
+#define MARK_GPIO_Port GPIOA
 #define LD4_Pin GPIO_PIN_5
 #define LD4_GPIO_Port GPIOA
 #define SERVO_PAN_Pin GPIO_PIN_6

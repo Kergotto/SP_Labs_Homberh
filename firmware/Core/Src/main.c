@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <stdio.h>
+#include "app.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -31,8 +31,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define MPU_ADDR   (0x68 << 1)
-#define OLED_ADDR  (0x3C << 1)
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -69,88 +68,7 @@ static void MX_TIM3_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-int __io_putchar(int ch)
-{
-  HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
-  return ch;
-}
 
-static const char *st_name(HAL_StatusTypeDef s)
-{
-  static const char *n[] = {"HAL_OK", "HAL_ERROR", "HAL_BUSY", "HAL_TIMEOUT"};
-  return n[s & 3];
-}
-
-static void report(const char *what, HAL_StatusTypeDef s)
-{
-  printf("  %-22s %s\r\n", what, st_name(s));
-}
-
-/* HAL_I2C_Master_Transmit завантажує TXDR ще до START, і модель Wokwi втрачає перший байт */
-static HAL_StatusTypeDef i2c_write(uint16_t addr, const uint8_t *d, uint8_t n)
-{
-  uint32_t t0 = HAL_GetTick();
-
-  if (I2C1->ISR & I2C_ISR_BUSY)
-    return HAL_BUSY;
-  I2C1->ISR = I2C_ISR_TXE;
-  I2C1->CR2 = addr | (n << I2C_CR2_NBYTES_Pos) | I2C_CR2_AUTOEND | I2C_CR2_START;
-  while (!(I2C1->ISR & I2C_ISR_STOPF))
-  {
-    if (I2C1->ISR & I2C_ISR_TXIS)
-      I2C1->TXDR = *d++;
-    if (HAL_GetTick() - t0 > 10)
-      return HAL_TIMEOUT;
-  }
-  uint32_t nack = I2C1->ISR & I2C_ISR_NACKF;
-  I2C1->ICR = I2C_ICR_STOPCF | I2C_ICR_NACKCF;
-  return nack ? HAL_ERROR : HAL_OK;
-}
-
-/* HAL_I2C_Mem_Read (SOFTEND + повторний START) у Wokwi лишає ISR.BUSY = 1,
-   тому адреса регістра і дані йдуть окремими транзакціями зі STOP */
-static HAL_StatusTypeDef mpu_read(uint8_t reg, uint8_t *buf, uint16_t n)
-{
-  HAL_StatusTypeDef s = i2c_write(MPU_ADDR, &reg, 1);
-  return s != HAL_OK ? s : HAL_I2C_Master_Receive(&hi2c1, MPU_ADDR, buf, n, 10);
-}
-
-static HAL_StatusTypeDef mpu_write(uint8_t reg, uint8_t val)
-{
-  uint8_t d[2] = {reg, val};
-  return i2c_write(MPU_ADDR, d, 2);
-}
-
-static void sd_cs(GPIO_PinState level)
-{
-  HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, level);
-}
-
-/* SPI-режим SD: ≥74 такти з CS=1, потім CMD0, очікуємо R1 = 0x01 */
-static HAL_StatusTypeDef sd_cmd0(uint8_t *r1)
-{
-  uint8_t ff = 0xFF, cmd0[6] = {0x40, 0, 0, 0, 0, 0x95};
-  HAL_StatusTypeDef s;
-
-  sd_cs(GPIO_PIN_SET);
-  for (int i = 0; i < 10; i++)
-    HAL_SPI_Transmit(&hspi1, &ff, 1, 10);
-  sd_cs(GPIO_PIN_RESET);
-  s = HAL_SPI_Transmit(&hspi1, cmd0, sizeof cmd0, 10);
-  *r1 = 0xFF;
-  for (int i = 0; i < 8 && *r1 == 0xFF && s == HAL_OK; i++)
-    s = HAL_SPI_TransmitReceive(&hspi1, &ff, r1, 1, 10);
-  sd_cs(GPIO_PIN_SET);
-  HAL_SPI_Transmit(&hspi1, &ff, 1, 10);
-  return s;
-}
-
-static uint16_t pot_read(void)
-{
-  HAL_ADC_Start(&hadc1);
-  HAL_ADC_PollForConversion(&hadc1, 10);
-  return HAL_ADC_GetValue(&hadc1);
-}
 /* USER CODE END 0 */
 
 /**
@@ -188,34 +106,7 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-  setvbuf(stdout, NULL, _IONBF, 0);
-  printf("\r\nhello, NUCLEO-C031C6 | SYSCLK %lu Hz\r\n", HAL_RCC_GetSysClockFreq());
-
-  /* кожна MX_*_Init викликає Error_Handler, якщо HAL повернув не HAL_OK */
-  printf("init:\r\n");
-  report("MX_GPIO_Init", HAL_OK);
-  report("MX_USART2_UART_Init", huart2.gState == HAL_UART_STATE_READY ? HAL_OK : HAL_ERROR);
-  report("MX_I2C1_Init", hi2c1.State == HAL_I2C_STATE_READY ? HAL_OK : HAL_ERROR);
-  report("MX_SPI1_Init", hspi1.State == HAL_SPI_STATE_READY ? HAL_OK : HAL_ERROR);
-  report("MX_ADC1_Init", (hadc1.State & HAL_ADC_STATE_READY) ? HAL_OK : HAL_ERROR);
-  report("MX_TIM3_Init", htim3.State == HAL_TIM_STATE_READY ? HAL_OK : HAL_ERROR);
-
-  printf("start:\r\n");
-  report("ADC calibration", HAL_ADCEx_Calibration_Start(&hadc1));
-  report("TIM3 CH1 PWM", HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1));
-  report("TIM3 CH2 PWM", HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2));
-
-  printf("bus:\r\n");
-  uint8_t who = 0, r1;
-  report("I2C 0x68 MPU-6050", HAL_I2C_IsDeviceReady(&hi2c1, MPU_ADDR, 3, 10));
-  report("MPU WHO_AM_I read", mpu_read(0x75, &who, 1));
-  printf("  WHO_AM_I = 0x%02X\r\n", who);
-  report("MPU PWR_MGMT_1 = 0", mpu_write(0x6B, 0));
-  report("I2C 0x3C SSD1306", HAL_I2C_IsDeviceReady(&hi2c1, OLED_ADDR, 3, 10));
-  report("SPI SD CMD0", sd_cmd0(&r1));
-  printf("  SD R1 = 0x%02X\r\n", r1);
-
-  uint32_t tick = 0, next = HAL_GetTick();
+  app_main();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -225,21 +116,6 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    if ((int32_t)(HAL_GetTick() - next) < 0)
-      continue;
-    next += 1000;
-
-    uint8_t a[6] = {0};
-    HAL_StatusTypeDef s = mpu_read(0x3B, a, 6);
-    int16_t ax = a[0] << 8 | a[1], ay = a[2] << 8 | a[3], az = a[4] << 8 | a[5];
-    uint16_t pot = pot_read();
-
-    /* потенціометр → імпульс 1000–2000 мкс на пан-серво */
-    __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 1000 + pot * 1000UL / 4095);
-    HAL_GPIO_TogglePin(LD4_GPIO_Port, LD4_Pin);
-
-    printf("tick %lu | t=%lu ms | acc %d %d %d (%s) | pot %u\r\n",
-           ++tick, HAL_GetTick(), ax, ay, az, st_name(s), pot);
   }
   /* USER CODE END 3 */
 }
@@ -543,17 +419,17 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(LD4_GPIO_Port, LD4_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, MARK_Pin|LD4_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, GPIO_PIN_SET);
 
-  /*Configure GPIO pin : LD4_Pin */
-  GPIO_InitStruct.Pin = LD4_Pin;
+  /*Configure GPIO pins : MARK_Pin LD4_Pin */
+  GPIO_InitStruct.Pin = MARK_Pin|LD4_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(LD4_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : SD_CS_Pin */
   GPIO_InitStruct.Pin = SD_CS_Pin;
