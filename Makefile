@@ -34,7 +34,7 @@ test:
 capture: build
 	sh tools/capture.sh
 
-# сценарії ЛР3 (S1–S3, відмови, точка зламу, тривалий прогін) → docs/metrics/
+# сценарії ЛР3 (S1–S3, відмови, точка зламу, 60-секундний запис) → docs/metrics/
 scenarios: build
 	sh tools/run_scenarios.sh
 

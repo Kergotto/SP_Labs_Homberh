@@ -206,7 +206,7 @@ def rec60():
     tilt(s, "Y", 0)
     s.ser("mode play\n")
     s.wait(2000)
-    for _ in range(4):
+    for _ in range(2):
         s.ser("status\n")
         s.wait(2000)
     s.report()
@@ -229,27 +229,8 @@ def boot():
     return s
 
 
-def long_run(seconds=120):
-    r = random.Random(7)
-    s = S("s_long")
-    s.ser("reset\n")
-    s.wait(300)
-    i = 0
-    while s.t < seconds * 1000:
-        s.motion(1 if i % 2 == 0 else -1)
-        s.wait(r.randint(700, 1300))
-        if i % 12 == 5:
-            s.press()
-        if i % 15 == 0:
-            s.ser("status\n")
-        i += 1
-    s.report()
-    return s
-
-
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, long_run, fr, rec60,
-              boot):
+    for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, fr, rec60, boot):
         sc = f()
         print(f"{sc.name}: {sc.save() / 1000:.1f} s")
