@@ -77,10 +77,21 @@ status_t sd_init(sdcard_t *c)
   if ((s = xfer(c, 0, 0, 10)) != ST_OK)   /* ≥ 74 такти при CS = 1 */
     return s;
 
-  if ((s = sd_command(c, 0, 0, &r1, 0, 0)) != ST_OK)
-    return s;
-  if (r1 != R1_IDLE)
-    return ST_RESP;
+  if ((s = sd_command(c, 0, 0, &r1, 0, 0)) != ST_OK || r1 != R1_IDLE) {
+    /* MCU скинуто посеред CMD24, а карту ні: вона ще приймає дані – дотактувати блок, CRC і busy */
+    c->bus->select(c->bus->ctx, 1);
+    if ((s = xfer(c, 0, 0, SD_BLOCK + 2 + 8)) != ST_OK) {
+      deselect(c);
+      return s;
+    }
+    for (int i = 0; i < BUSY_TRIES && rx_byte(c, &s) != 0xFF && s == ST_OK; i++) {
+    }
+    deselect(c);
+    if ((s = sd_command(c, 0, 0, &r1, 0, 0)) != ST_OK)
+      return s;
+    if (r1 != R1_IDLE)
+      return ST_RESP;
+  }
 
   if ((s = sd_command(c, 8, 0x1AA, &r1, r, 4)) != ST_OK)
     return s;

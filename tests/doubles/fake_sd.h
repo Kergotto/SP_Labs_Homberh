@@ -20,8 +20,9 @@ typedef struct {
   int crc_errors;
   int clocks_deselected;
   int cs_breaks;      /* CS знято посеред кадру команди */
-  uint8_t mem[4][512];
-  uint32_t mem_addr[4];
+  int keep_write;     /* як справжня карта: зняття CS не перериває прийом блоку */
+  uint8_t mem[8][512];
+  uint32_t mem_addr[8];
   int n_mem;
 } fake_sd_t;
 
@@ -29,5 +30,7 @@ extern fake_sd_t fake_sd;
 extern spi_bus_t fake_sd_bus;
 
 void fake_sd_reset(void);
+/* карта посеред CMD24: прийнято received байтів даних, MCU скинуто */
+void fake_sd_interrupt_write(uint32_t addr, int received);
 
 #endif

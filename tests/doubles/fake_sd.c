@@ -25,7 +25,7 @@ static uint8_t *slot(uint32_t addr, int create)
   for (int i = 0; i < fake_sd.n_mem; i++)
     if (fake_sd.mem_addr[i] == addr)
       return fake_sd.mem[i];
-  if (!create || fake_sd.n_mem == 4)
+  if (!create || fake_sd.n_mem == 8)
     return 0;
   fake_sd.mem_addr[fake_sd.n_mem] = addr;
   return fake_sd.mem[fake_sd.n_mem++];
@@ -121,6 +121,7 @@ static void feed(uint8_t b)
     wbuf[wn++] = b;
     if (wn == 514) {
       wr = IDLE;
+      fake_sd.keep_write = 0;
       out_n = out_pos = 0;
       emit(fake_sd.data_resp);
       if ((fake_sd.data_resp & 0x1F) == 0x05) {
@@ -166,11 +167,21 @@ static void cs(void *ctx, int on)
   sel = on;
   if (!on) {
     out_n = out_pos = nframe = 0;
-    wr = IDLE;
+    if (!fake_sd.keep_write)
+      wr = IDLE;
   }
 }
 
 spi_bus_t fake_sd_bus = {xfer, cs, 0};
+
+void fake_sd_interrupt_write(uint32_t addr, int received)
+{
+  fake_sd.keep_write = 1;
+  wr = WR_DATA;
+  wn = received;
+  waddr = addr;
+  idle = 0;
+}
 
 void fake_sd_reset(void)
 {
