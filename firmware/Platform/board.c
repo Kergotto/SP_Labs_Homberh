@@ -10,6 +10,8 @@ extern TIM_HandleTypeDef htim3;
 extern UART_HandleTypeDef huart2;
 
 #define I2C_TIMEOUT_MS 10
+/* 100 кГц: ~0.09 мс на байт, запас ×3 */
+#define I2C_TIMEOUT_N(n) (I2C_TIMEOUT_MS + (uint32_t)(n) / 4)
 #define SPI_TIMEOUT_MS 10
 
 int __io_putchar(int ch)
@@ -26,14 +28,18 @@ static status_t i2c_write(void *ctx, uint8_t addr, const uint8_t *d, uint16_t n)
   uint32_t t0 = HAL_GetTick();
   if (n > 255)
     return ST_BUS;
-  if (i2c->ISR & I2C_ISR_BUSY)
-    return ST_BUS;
+  while (i2c->ISR & I2C_ISR_BUSY)
+    if (HAL_GetTick() - t0 > I2C_TIMEOUT_MS)
+      return ST_BUS;
   i2c->ISR = I2C_ISR_TXE;
   i2c->CR2 = (uint32_t)addr << 1 | (uint32_t)n << I2C_CR2_NBYTES_Pos | I2C_CR2_AUTOEND | I2C_CR2_START;
-  while (!(i2c->ISR & I2C_ISR_STOPF)) {
-    if (i2c->ISR & I2C_ISR_TXIS)
+  /* модель Wokwi знімає TXIS із затримкою: пишемо, лише коли TXDR справді порожній (TXE) */
+  for (uint16_t left = n; !(i2c->ISR & I2C_ISR_STOPF);) {
+    if (left && (i2c->ISR & (I2C_ISR_TXIS | I2C_ISR_TXE)) == (I2C_ISR_TXIS | I2C_ISR_TXE)) {
       i2c->TXDR = *d++;
-    if (HAL_GetTick() - t0 > I2C_TIMEOUT_MS)
+      left--;
+    }
+    if (HAL_GetTick() - t0 > I2C_TIMEOUT_N(n))
       return ST_TIMEOUT;
   }
   uint32_t nack = i2c->ISR & I2C_ISR_NACKF;
@@ -44,7 +50,7 @@ static status_t i2c_write(void *ctx, uint8_t addr, const uint8_t *d, uint16_t n)
 static status_t i2c_read(void *ctx, uint8_t addr, uint8_t *d, uint16_t n)
 {
   I2C_HandleTypeDef *h = ctx;
-  HAL_StatusTypeDef s = HAL_I2C_Master_Receive(h, (uint16_t)(addr << 1), d, n, I2C_TIMEOUT_MS);
+  HAL_StatusTypeDef s = HAL_I2C_Master_Receive(h, (uint16_t)(addr << 1), d, n, I2C_TIMEOUT_N(n));
   if (s == HAL_OK)
     return ST_OK;
   if (HAL_I2C_GetError(h) & HAL_I2C_ERROR_AF)
