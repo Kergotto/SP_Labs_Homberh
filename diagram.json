@@ -11,7 +11,7 @@
     { "type": "wokwi-potentiometer", "id": "pot", "top": 320, "left": -200, "attrs": { "value": "300" } },
     { "type": "wokwi-pushbutton", "id": "btn", "top": 220, "left": -200, "attrs": { "color": "blue", "label": "MODE", "bounce": "0" } },
     { "type": "wokwi-microsd-card", "id": "sd", "top": 320, "left": 420, "attrs": {} },
-    { "type": "wokwi-logic-analyzer", "id": "logic", "top": 470, "left": 380, "attrs": { "channelNames": "SCL,SDA,SCK,MOSI,SD_CS,PWM_PAN,UART_TX,LED" } }
+    { "type": "wokwi-logic-analyzer", "id": "logic", "top": 470, "left": 380, "attrs": { "channelNames": "SCL,SDA,SCK,MOSI,MISO,SD_CS,UART_TX,PWM_PAN" } }
   ],
   "connections": [
     [ "$serialMonitor:TX", "nucleo:PA3", "", [] ],
@@ -52,10 +52,10 @@
     [ "logic:D1", "nucleo:PB9", "blue", [] ],
     [ "logic:D2", "nucleo:PB3", "gold", [] ],
     [ "logic:D3", "nucleo:PB5", "gold", [] ],
-    [ "logic:D4", "nucleo:PB0.1", "gold", [] ],
-    [ "logic:D5", "nucleo:PA6", "orange", [] ],
+    [ "logic:D4", "nucleo:PB4", "gold", [] ],
+    [ "logic:D5", "nucleo:PB0.1", "gold", [] ],
     [ "logic:D6", "nucleo:PA2", "gray", [] ],
-    [ "logic:D7", "nucleo:PA5", "white", [] ],
+    [ "logic:D7", "nucleo:PA6", "orange", [] ],
     [ "logic:GND", "nucleo:GND.1", "black", [] ]
   ],
   "dependencies": {}
