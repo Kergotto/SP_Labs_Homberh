@@ -1,0 +1,14 @@
+build/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.vcd
+.DS_Store
+.vscode/
+_tools/
+*.log
+screenshot*.png
