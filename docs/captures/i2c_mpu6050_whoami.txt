@@ -1,0 +1,15 @@
+9702-9702 i2c-1: Start
+17702-18702 i2c-1: Write
+10702-17702 i2c-1: Address write: 68
+18702-19702 i2c-1: ACK
+19877-27877 i2c-1: Data write: 75
+27877-28877 i2c-1: ACK
+29377-29377 i2c-1: Stop
+31430-31430 i2c-1: Start
+39430-40430 i2c-1: Read
+32430-39430 i2c-1: Address read: 68
+40430-41430 i2c-1: ACK
+41430-49430 i2c-1: Data read: 68
+49430-50430 i2c-1: NACK
+50930-50930 i2c-1: Stop
+53732-53732 i2c-1: Start

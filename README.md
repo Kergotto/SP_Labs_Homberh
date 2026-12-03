@@ -8,21 +8,51 @@
 
 | Шлях | Вміст |
 |---|---|
-| `docker/Dockerfile` | Образ тулчейну (ubuntu:22.04 + gcc-arm-none-eabi) |
-| `firmware/` | Проєкт STM32CubeMX (`firmware.ioc`, `Core/`, `Drivers/`, `Makefile`) |
+| `docker/Dockerfile` | Образ тулчейну з фіксованими версіями: arm-none-eabi-gcc, gcc хоста, gcovr, sigrok-cli |
+| `firmware/Core/`, `firmware/Drivers/`, `firmware/firmware.ioc` | Код CubeMX і HAL STM32CubeC0 1.4.1 |
+| `firmware/Platform/` | `board.c` – єдиний власний шар, що працює з HAL |
+| `firmware/Devices/` | Драйвери MPU-6050, SSD1306, microSD (SPI), SG90 |
+| `firmware/App/` | Цикл 10 мс, самотест, математика телеоперації |
+| `firmware/Makefile` | Збірка прошивки з `-Wall -Wextra -Werror` і перевіркою шарів |
+| `tests/` | Хостові тести (Unity 2.6.0), mock і fake шин, поріг покриття |
 | `diagram.json`, `wokwi.toml` | Схема і конфігурація симулятора Wokwi |
-| `docs/PRD.md` | Вимоги до продукту |
-| `docs/hardware-components.md` | Компоненти, інтерфейси, піни з посиланнями на datasheet |
-| `docs/report.md`, `docs/report.pdf` | Звіт лабораторної роботи |
-| `Makefile` | Обгортка: `image`, `build`, `flash`, `monitor` |
+| `.github/workflows/ci.yml` | CI на кожен pull request: збірка і тести |
+| `docs/PRD.md`, `docs/hardware-components.md` | Вимоги і компоненти (ЛР 1) |
+| `docs/pinout.md` | Розпіновка, адреси, бюджет живлення, параметри шин, відхилені варіанти |
+| `docs/architecture.md` | Шари, правила залежностей, модулі HAL, версії |
+| `docs/captures/` | Записи аналізатора (VCD), декодування, виміри, [аналіз](docs/captures/analysis.md) |
+| `docs/report.md`, `docs/lab2-report.md` | Звіти ЛР 1 і ЛР 2 (і PDF) |
+| `tools/` | Перевірка шарів, запис і декодування аналізатора, сесії PulseView |
 
 ## Збірка і запуск
 
 ```sh
-make image      # один раз: зібрати Docker-образ stm32-build
-make build      # компіляція в контейнері → firmware/build/firmware.elf
-make flash      # Wokwi CLI: запуск симуляції з новим ELF, лог UART і VCD
+make image      # один раз: Docker-образ stm32-build
+make build      # перевірка шарів + компіляція → firmware/build/firmware.elf
+make flash      # Wokwi CLI: симуляція з новим ELF; PASS – рядок «SELFTEST END fail=0»,
+                # FAIL – будь-який « FAIL »; лог UART і VCD → firmware/build/{uart.log,logic.vcd}
+make test       # хостові тести і покриття (поріг 85 % рядків)
+make capture    # записи аналізатора → docs/captures/ (*.vcd, *.txt, *.timing.txt)
 make monitor    # інтерактивна консоль UART симулятора
 ```
 
-Для `flash` і `monitor` потрібні [wokwi-cli](https://docs.wokwi.com/wokwi-ci/cli-installation) і змінна `WOKWI_CLI_TOKEN`. У VS Code симуляцію запускає `F1 → Wokwi: Start Simulator`.
+Для `flash`, `capture` і `monitor` потрібні [wokwi-cli](https://docs.wokwi.com/wokwi-ci/cli-installation) і токен Wokwi CI у змінній `WOKWI_CLI_TOKEN` або у файлі `~/.wokwi_token`. У VS Code симуляцію запускає `F1 → Wokwi: Start Simulator`.
+
+## Самотест
+
+Після кожного скидання і за кнопкою MODE прошивка друкує в UART рядки, які легко розібрати скриптом:
+
+```
+SELFTEST BEGIN
+ST <пристрій> <PASS|FAIL> ключ=значення ...
+SELFTEST END fail=0 pass=8
+```
+
+## Логічний аналізатор
+
+Wokwi записує один аналізатор на 8 каналів, тому `make capture` запускає дві симуляції з різним підключенням щупів (`bus` – протоколи, `timing` – MARK і цикл 10 мс). Вікна записів задано в `tools/captures.txt`.
+
+```sh
+pulseview -i docs/captures/i2c_mpu6050_whoami.vcd -I vcd:downsample=10 -s tools/pulseview/i2c.pvs
+pulseview -i docs/captures/spi_sd_init.vcd -I vcd:downsample=10 -s tools/pulseview/spi.pvs
+```
