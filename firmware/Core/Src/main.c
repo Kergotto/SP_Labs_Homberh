@@ -86,6 +86,20 @@ static void report(const char *what, HAL_StatusTypeDef s)
   printf("  %-22s %s\r\n", what, st_name(s));
 }
 
+/* HAL_I2C_Mem_Read (SOFTEND + повторний START) у Wokwi лишає ISR.BUSY = 1,
+   тому адреса регістра і дані йдуть окремими транзакціями зі STOP */
+static HAL_StatusTypeDef mpu_read(uint8_t reg, uint8_t *buf, uint16_t n)
+{
+  HAL_StatusTypeDef s = HAL_I2C_Master_Transmit(&hi2c1, MPU_ADDR, &reg, 1, 10);
+  return s != HAL_OK ? s : HAL_I2C_Master_Receive(&hi2c1, MPU_ADDR, buf, n, 10);
+}
+
+static HAL_StatusTypeDef mpu_write(uint8_t reg, uint8_t val)
+{
+  uint8_t d[2] = {reg, val};
+  return HAL_I2C_Master_Transmit(&hi2c1, MPU_ADDR, d, 2, 10);
+}
+
 static void sd_cs(GPIO_PinState level)
 {
   HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, level);
@@ -171,11 +185,11 @@ int main(void)
   report("TIM3 CH2 PWM", HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2));
 
   printf("bus:\r\n");
-  uint8_t who = 0, zero = 0, r1;
+  uint8_t who = 0, r1;
   report("I2C 0x68 MPU-6050", HAL_I2C_IsDeviceReady(&hi2c1, MPU_ADDR, 3, 10));
-  report("MPU WHO_AM_I read", HAL_I2C_Mem_Read(&hi2c1, MPU_ADDR, 0x75, 1, &who, 1, 10));
+  report("MPU WHO_AM_I read", mpu_read(0x75, &who, 1));
   printf("  WHO_AM_I = 0x%02X\r\n", who);
-  report("MPU PWR_MGMT_1 = 0", HAL_I2C_Mem_Write(&hi2c1, MPU_ADDR, 0x6B, 1, &zero, 1, 10));
+  report("MPU PWR_MGMT_1 = 0", mpu_write(0x6B, 0));
   report("I2C 0x3C SSD1306", HAL_I2C_IsDeviceReady(&hi2c1, OLED_ADDR, 3, 10));
   report("SPI SD CMD0", sd_cmd0(&r1));
   printf("  SD R1 = 0x%02X\r\n", r1);
@@ -195,7 +209,7 @@ int main(void)
     next += 1000;
 
     uint8_t a[6] = {0};
-    HAL_StatusTypeDef s = HAL_I2C_Mem_Read(&hi2c1, MPU_ADDR, 0x3B, 1, a, 6, 10);
+    HAL_StatusTypeDef s = mpu_read(0x3B, a, 6);
     int16_t ax = a[0] << 8 | a[1], ay = a[2] << 8 | a[3], az = a[4] << 8 | a[5];
     uint16_t pot = pot_read();
 
