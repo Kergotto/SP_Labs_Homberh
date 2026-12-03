@@ -22,7 +22,7 @@ OWN_SRC    = Core/Src/main.c Core/Src/stm32c0xx_it.c Core/Src/stm32c0xx_hal_msp.
              $(wildcard Platform/*.c Devices/*.c App/*.c)
 
 FW_REV ?= unknown
-CFLAGS  = $(MCU) $(DEFS) $(INC) -std=gnu11 -Os -g -ffunction-sections -fdata-sections -MMD -MP -fstack-usage
+CFLAGS  = $(MCU) $(DEFS) $(INC) -std=gnu11 -Os -g -ffunction-sections -fdata-sections -MMD -MP -fstack-usage -fcallgraph-info=su
 OWN_W   = -Wall -Wextra -Werror
 VENDOR_W = -w
 LDFLAGS = $(MCU) -specs=nano.specs -TProjects/STM32C031xx_FLASH.ld -lc -lm -lnosys \

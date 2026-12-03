@@ -36,7 +36,10 @@ class S:
         self.wait(pulse)
         self.ctl("imu", "rotationX", 0)
 
+    # \r\n спершу (не мітка FR-05): після переповнення кільця RX у буфері рядка може лишитися обрізок команди
     def report(self):
+        self.ser("\r\n")
+        self.wait(100)
         self.ser("stats\n")
         self.until("STATS END")
         self.ser("evt\n")

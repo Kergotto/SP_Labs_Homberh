@@ -173,35 +173,31 @@ static uint32_t millis(void)
 
 /* спільні з ISR дані: індекси кільця пише лише одна сторона, мітки кнопки читаються в критичній секції */
 static volatile uint32_t btn_t, btn_gap, btn_last_edge, btn_edges;
-static volatile uint8_t btn_pending;
+static volatile uint8_t btn_pending, btn_high = 1;
 
-static void btn_edge(int falling)
+/* фронти дребезгу йдуть через ~1 мкс, тож до входу в ISR можуть стояти обидва прапорці EXTI і їхній порядок
+   невідомий. Тому спад визначається за рівнем: якщо після попереднього ISR лінія була високою, перший фронт – спад.
+   Рівень, прочитаний в ISR на останньому фронті, буває застарілим – основний цикл уточнює його після 30 мс тиші */
+void board_btn_irq(void)
 {
   uint32_t t = cycles();
-  if (falling && !btn_pending) {
+  EXTI->RPR1 = BTN_MODE_Pin;
+  EXTI->FPR1 = BTN_MODE_Pin;
+  if (btn_high && !btn_pending) {
     btn_t = t;
     btn_gap = t - btn_last_edge;
     btn_pending = 1;
   }
+  btn_high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
   btn_last_edge = t;
   btn_edges++;
-}
-
-void HAL_GPIO_EXTI_Falling_Callback(uint16_t pin)
-{
-  if (pin == BTN_MODE_Pin)
-    btn_edge(1);
-}
-
-void HAL_GPIO_EXTI_Rising_Callback(uint16_t pin)
-{
-  if (pin == BTN_MODE_Pin)
-    btn_edge(0);
 }
 
 static int btn_take(uint32_t *t, uint32_t *gap)
 {
   __disable_irq();
+  if (cycles() - btn_last_edge > SystemCoreClock / 1000u * 30u)
+    btn_high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
   int p = btn_pending;
   *t = btn_t;
   *gap = btn_gap;

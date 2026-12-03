@@ -148,8 +148,8 @@ void EXTI4_15_IRQHandler(void)
   /* USER CODE BEGIN EXTI4_15_IRQn 0 */
 
   /* USER CODE END EXTI4_15_IRQn 0 */
-  HAL_GPIO_EXTI_IRQHandler(BTN_MODE_Pin);
   /* USER CODE BEGIN EXTI4_15_IRQn 1 */
+  board_btn_irq();
 
   /* USER CODE END EXTI4_15_IRQn 1 */
 }

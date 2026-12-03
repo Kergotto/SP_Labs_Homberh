@@ -417,6 +417,8 @@ steps:
       name: pressed
       value: 0
   - delay: 300ms
+  - write-serial: [13, 10]
+  - delay: 100ms
   - write-serial: [115, 116, 97, 116, 115, 10]
   - wait-serial: 'STATS END'
   - write-serial: [101, 118, 116, 10]

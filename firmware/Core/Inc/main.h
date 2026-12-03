@@ -57,6 +57,7 @@ void Error_Handler(void);
 /* USER CODE BEGIN EFP */
 void board_stack_paint(void);
 void board_uart_irq(void);
+void board_btn_irq(void);
 
 /* USER CODE END EFP */
 
