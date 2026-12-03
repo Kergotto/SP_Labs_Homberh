@@ -60,6 +60,7 @@ static int button(void)
 
 static void led(int on)
 {
+  fb.led_toggles += fb.led != on;
   fb.led = on;
 }
 
@@ -67,6 +68,65 @@ static void led(int on)
 static uint32_t millis(void)
 {
   return fb.ms++;
+}
+
+static uint32_t micros(void)
+{
+  return fb.cyc / 48;
+}
+
+static void write(const char *s, uint32_t n)
+{
+  if (fb.out_n + n < FAKE_OUT) {
+    memcpy(fb.out + fb.out_n, s, n);
+    fb.out_n += n;
+    fb.out[fb.out_n] = 0;
+  }
+}
+
+static uint32_t cycles(void)
+{
+  return fb.cyc;
+}
+
+static void probe(int id, int on)
+{
+  fb.probe_rises[id] += on && !fb.probe[id];
+  fb.probe[id] = on;
+}
+
+static int btn_take(uint32_t *t, uint32_t *gap)
+{
+  int p = fb.btn_pending;
+  *t = fb.btn_t;
+  *gap = fb.btn_gap;
+  fb.btn_pending = 0;
+  return p;
+}
+
+static int rx_take(uint8_t *c, uint32_t *t)
+{
+  if (!fb.rx || !fb.rx[fb.rx_pos])
+    return 0;
+  *c = (uint8_t)fb.rx[fb.rx_pos++];
+  *t = fb.cyc;
+  fb.cnt.rx_bytes++;
+  return 1;
+}
+
+static void counters(board_counters_t *c)
+{
+  *c = fb.cnt;
+}
+
+static void mem(board_mem_t *m)
+{
+  *m = (board_mem_t){900, 2048, 0, 0};
+}
+
+static void fault_sd_reset(void)
+{
+  fb.sd_reset_armed = 1;
 }
 
 board_t fake_board = {
@@ -77,16 +137,42 @@ board_t fake_board = {
   .button = button,
   .led = led,
   .millis = millis,
+  .micros = micros,
+  .write = write,
+  .cycles = cycles,
+  .probe = probe,
+  .btn_take = btn_take,
+  .rx_take = rx_take,
+  .counters = counters,
+  .mem = mem,
+  .fault_sd_reset = fault_sd_reset,
   .sysclk_hz = 48000000,
 };
 
+static void put16(int reg, int16_t v)
+{
+  fb.mpu_regs[reg] = (uint8_t)((uint16_t)v >> 8);
+  fb.mpu_regs[reg + 1] = (uint8_t)v;
+}
+
 void fake_board_accel(int16_t ax, int16_t ay, int16_t az)
 {
-  int16_t v[3] = {ax, ay, az};
-  for (int i = 0; i < 3; i++) {
-    fb.mpu_regs[0x3B + 2 * i] = (uint8_t)((uint16_t)v[i] >> 8);
-    fb.mpu_regs[0x3C + 2 * i] = (uint8_t)v[i];
-  }
+  put16(0x3B, ax);
+  put16(0x3D, ay);
+  put16(0x3F, az);
+}
+
+void fake_board_gyro(int16_t gx, int16_t gy, int16_t gz)
+{
+  put16(0x43, gx);
+  put16(0x45, gy);
+  put16(0x47, gz);
+}
+
+void fake_board_out_clear(void)
+{
+  fb.out_n = 0;
+  fb.out[0] = 0;
 }
 
 void fake_board_reset(void)

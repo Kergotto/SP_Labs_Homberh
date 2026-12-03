@@ -6,6 +6,7 @@ void run_ssd1306(void);
 void run_sdcard(void);
 void run_teleop(void);
 void run_app(void);
+void run_loop(void);
 
 void setUp(void)
 {
@@ -24,5 +25,6 @@ int main(void)
   run_sdcard();
   run_teleop();
   run_app();
+  run_loop();
   return UNITY_END();
 }
