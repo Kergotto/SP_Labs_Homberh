@@ -12,9 +12,9 @@ INC  = -ICore/Inc -IPlatform -IDevices -IApp \
        -IDrivers/STM32C0xx_HAL_Driver/Inc \
        -IDrivers/CMSIS/Device/ST/STM32C0xx/Include -IDrivers/CMSIS/Include
 
-HAL_MODULES = hal hal_cortex hal_rcc hal_rcc_ex hal_flash hal_flash_ex hal_pwr hal_pwr_ex \
-              hal_gpio hal_exti hal_dma hal_dma_ex hal_adc hal_adc_ex hal_i2c hal_i2c_ex \
-              hal_spi hal_spi_ex hal_tim hal_tim_ex hal_uart hal_uart_ex
+# лише модулі, функції яких реально викликаються (обґрунтування – docs/architecture.md)
+HAL_MODULES = hal hal_cortex hal_rcc hal_rcc_ex hal_gpio hal_adc hal_adc_ex \
+              hal_i2c hal_i2c_ex hal_spi hal_tim hal_tim_ex hal_uart
 
 VENDOR_SRC = $(HAL_MODULES:%=Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_%.c) \
              Core/Src/system_stm32c0xx.c Core/Src/syscalls.c Core/Src/sysmem.c
