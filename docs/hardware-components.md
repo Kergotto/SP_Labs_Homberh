@@ -33,7 +33,7 @@
 ## Деталі по компонентах
 
 ### MPU-6050
-- Виводи модуля: SCL – pin 23, SDA – pin 24, INT – pin 12 ([MPU-PS с.21](https://cdn.sparkfun.com/datasheets/Components/General%20IC/PS-MPU-6000A.pdf#page=21)). INT піде на EXTI у ЛР 2.
+- Виводи модуля: SCL – pin 23, SDA – pin 24, INT – pin 12 ([MPU-PS с.21](https://cdn.sparkfun.com/datasheets/Components/General%20IC/PS-MPU-6000A.pdf#page=21)). INT не підключено: у ЛР 2 дані читаються опитуванням кожні 10 мс, переривання за готовністю даних – у наступних ЛР.
 - Після скидання PWR_MGMT_1 (0x6B) = 0x40, тобто датчик спить ([MPU-RM с.8](https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf#page=8), [с.41](https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf#page=41)). Для старту вимірювань треба записати 0x00 (або CLKSEL = 1 – PLL від гіроскопа X).
 - Дані: ACCEL_XOUT_H 0x3B ([MPU-RM с.30](https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf#page=30)), GYRO_XOUT_H 0x43 ([MPU-RM с.32](https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf#page=32)). Burst-читання 14 байтів з 0x3B дає accel, температуру і gyro за одну транзакцію.
 - Модуль GY-521 має власний LDO, тому живлення від 3V3 Nucleo достатнє (3.9 мА).
@@ -56,9 +56,12 @@
 
 ## Розподіл пінів
 
+Повна таблиця з AF, роз'ємами morpho, pull-up, бюджетом живлення і розрахунком шин – у [pinout.md](pinout.md).
+
 | Пін | Функція | AF | Arduino |
 |---|---|---|---|
 | PA0 | ADC1_IN0 – потенціометр | analog | A0 |
+| PA1 | MARK – часова мітка для логічного аналізатора (ЛР 2) | GPIO out | A1 |
 | PA2 / PA3 | USART2 TX / RX – VCP | AF1 | – |
 | PA5 | LD4 – heartbeat | GPIO out | D13 |
 | PA6 / PA7 | TIM3_CH1 / CH2 – servo pan / tilt | AF1 | D12 / D11 |
