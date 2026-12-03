@@ -79,6 +79,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  board_stack_paint();
 
   /* USER CODE END 1 */
 
@@ -419,30 +420,37 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, MARK_Pin|LD4_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, MARK_Pin|PROBE_IMU_Pin|LD4_Pin|PROBE_REACT_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, GPIO_PIN_SET);
 
-  /*Configure GPIO pins : MARK_Pin LD4_Pin */
-  GPIO_InitStruct.Pin = MARK_Pin|LD4_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(PROBE_LONG_GPIO_Port, PROBE_LONG_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : MARK_Pin PROBE_IMU_Pin LD4_Pin PROBE_REACT_Pin */
+  GPIO_InitStruct.Pin = MARK_Pin|PROBE_IMU_Pin|LD4_Pin|PROBE_REACT_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : SD_CS_Pin */
-  GPIO_InitStruct.Pin = SD_CS_Pin;
+  /*Configure GPIO pins : SD_CS_Pin PROBE_LONG_Pin */
+  GPIO_InitStruct.Pin = SD_CS_Pin|PROBE_LONG_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(SD_CS_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : BTN_MODE_Pin */
   GPIO_InitStruct.Pin = BTN_MODE_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN_MODE_GPIO_Port, &GPIO_InitStruct);
+
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI4_15_IRQn, 1, 0);
+  HAL_NVIC_EnableIRQ(EXTI4_15_IRQn);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

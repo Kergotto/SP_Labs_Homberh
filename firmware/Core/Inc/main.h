@@ -55,6 +55,8 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
+void board_stack_paint(void);
+void board_uart_irq(void);
 
 /* USER CODE END EFP */
 
@@ -63,6 +65,8 @@ void Error_Handler(void);
 #define POT_GPIO_Port GPIOA
 #define MARK_Pin GPIO_PIN_1
 #define MARK_GPIO_Port GPIOA
+#define PROBE_IMU_Pin GPIO_PIN_4
+#define PROBE_IMU_GPIO_Port GPIOA
 #define LD4_Pin GPIO_PIN_5
 #define LD4_GPIO_Port GPIOA
 #define SERVO_PAN_Pin GPIO_PIN_6
@@ -71,8 +75,13 @@ void Error_Handler(void);
 #define SERVO_TILT_GPIO_Port GPIOA
 #define SD_CS_Pin GPIO_PIN_0
 #define SD_CS_GPIO_Port GPIOB
+#define PROBE_LONG_Pin GPIO_PIN_1
+#define PROBE_LONG_GPIO_Port GPIOB
+#define PROBE_REACT_Pin GPIO_PIN_8
+#define PROBE_REACT_GPIO_Port GPIOA
 #define BTN_MODE_Pin GPIO_PIN_10
 #define BTN_MODE_GPIO_Port GPIOA
+#define BTN_MODE_EXTI_IRQn EXTI4_15_IRQn
 
 /* USER CODE BEGIN Private defines */
 

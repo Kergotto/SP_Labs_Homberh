@@ -15,3 +15,4 @@ screenshot*.png
 !docs/captures/*.vcd
 firmware/Projects/Makefile
 tests/build/
+firmware/.mxproject
