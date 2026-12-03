@@ -302,7 +302,7 @@ static HAL_StatusTypeDef mpu_write(uint8_t reg, uint8_t val)
 
 ## 6 Відеозвіт
 
-Відео (Google Drive): посилання буде додано.
+Відео (Google Drive): https://drive.google.com/file/d/1bj9Rh3VAkkbmAfTW9Amv1bFBgtcZPzsA/view?usp=sharing
 
 Зміст: представлення (ім'я, курс, група); запуск make flash у терміналі з результатом TEST PASSED; симуляція у VS Code з Wokwi – вивід UART, обертання потенціометра змінює кут пан-серво, перемикання LD4; запис логічного аналізатора з декодованими I²C і SPI у PulseView.
 
