@@ -473,6 +473,6 @@ CI (.github/workflows/ci.yml) запускається на кожен pull requ
 
 ## 14 Відеозвіт
 
-Відео (Google Drive): посилання буде додано.
+Відео (Google Drive): https://drive.google.com/file/d/1WV6PMekjW9-HQ9Bd2LNVHBrFqkJ0yib0/view?usp=sharing
 
 Зміст: схема Wokwi з усіма пристроями і логічним аналізатором; make flash у терміналі – самотест SELFTEST END fail=0 pass=8 і рядки телеметрії; make test – 44 тести і покриття; запис I²C і SPI з docs/captures у PulseView з декодерами.
