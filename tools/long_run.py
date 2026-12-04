@@ -135,7 +135,7 @@ def field(line, key):
 
 def summary(log, out):
     lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
-    fw = next((l.split("fw=")[1].split()[0] for l in lines if l.startswith("Motion-Mirroring")), "?")
+    fw = next((l.split("fw=")[1].split()[0] for l in lines if l.startswith(("Motion-Mirroring", "STATS fw="))), "?")
     boots = sum(l.startswith("Motion-Mirroring") for l in lines)
     ts = [field(l, "t_ms") for l in lines if l.startswith("T t_ms=")]
     gaps = [b - a for a, b in zip(ts, ts[1:])]
@@ -173,33 +173,40 @@ def summary(log, out):
             dumps.append((ev or [], field(l, "n")))
             ev = None
 
-    # журнал: блоки REC 0..N-1 без помилок, PLAY читає 0..N-1 і лише тоді повертається до 0
-    journal = []
-    for k, (e, n) in enumerate(dumps[:-1]):
-        w = [x for name, x in e if name == "sd_w"]
-        if not w:
+    # журнал: цикли ділимо за подіями mode (у ЛР 4 задача sd дописує останній блок уже після mode=0 і дампу evt);
+    # PLAY читає 0..N-1, далі або одразу 0, або один блок N – перевірка кінця журналу (чужий rec_id), потім 0
+    allev = [x for e, _ in dumps for x in e]
+    over = sum(n > 48 for _, n in dumps)
+    cyc = []
+    for name, x in allev:
+        if name == "mode" and x == 1:
+            cyc.append({"w": [], "r": [], "err": 0})
+        elif not cyc:
             continue
-        nxt, n2 = dumps[k + 1]
-        r = [x for name, x in nxt if name == "sd_r"]
-        err = sum(1 for name, x in e + nxt if name in ("sd_w_done", "sd_r_done") and x)
-        full = n <= 48 and n2 <= 48
-        ok = full and not err and w == list(range(len(w))) and r[:len(w)] == list(range(len(w))) \
-            and len(r) > len(w) and r[len(w)] == 0
-        journal.append((len(w), len(r), err, full, ok))
-
+        elif name == "sd_w":
+            cyc[-1]["w"].append(x)
+        elif name == "sd_r":
+            cyc[-1]["r"].append(x)
+        elif name in ("sd_w_done", "sd_r_done") and x:
+            cyc[-1]["err"] += 1
+    journal = []
+    for c in cyc[:-1] if cyc and not cyc[-1]["r"] else cyc:
+        w, r, n = c["w"], c["r"], len(c["w"])
+        seq = r[:n] == list(range(n)) and len(r) > n and (r[n] == 0 or (r[n] == n and len(r) > n + 1 and r[n + 1] == 0))
+        journal.append((n, len(r), c["err"], True, not c["err"] and w == list(range(n)) and seq))
     o = [f"# Тривала робота (s_long): підсумок `{log}`", "",
-         f"Прошивка fw={fw}, запусків плати: {boots}, тривалість {ts[-1] / 60000:.1f} хв симуляції "
-         f"(t_ms {ts[0]}…{ts[-1]}), переповнень `cycles()` (2^32 тактів = 89.48 с): {ts[-1] // 89478}.", "",
+         f"Прошивка fw={fw}, перезапусків плати: {max(boots - 1, 0)}, тривалість {(ts[-1] - ts[0]) / 60000:.1f} хв симуляції "
+         f"(t_ms {ts[0]}…{ts[-1]}), переповнень `cycles()` (2^32 тактів = 89.48 с): {ts[-1] // 89478 - ts[0] // 89478}.", "",
          f"- Рядки `T`: {len(ts)}, інтервал {min(gaps)}…{max(gaps)} мс, кроків назад: {sum(g <= 0 for g in gaps)}",
          f"- Рядки `STATUS`: {len(status)}, з imu≠OK або sd≠OK: {len(bad_status)}",
          f"- Цикли REC→PLAY: {len(journal)}, журнал цілий: {sum(j[4] for j in journal)}, "
-         f"помилок SD: {sum(j[2] for j in journal)}, переповнень кільця подій: {sum(not j[3] for j in journal)}", "",
+         f"помилок SD: {sum(j[2] for j in journal)}, переповнень кільця подій: {over}", "",
          "| t, хв | IMU джитер max, мс | IMU missed | REC missed | цикл max, мс | max тривалість задачі/операції, мс "
          "| запис SD n / max, мс | LOAD max, % | стек, Б | heap, Б | RX dropped |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for sn in snaps:
         g = sn.get
-        o.append(f"| {sn['t'] / 60000:.1f} | {g('imu_max', 0) / 1000:.1f} | {g('imu_missed', 0)} | {g('rec_missed', 0)} "
+        o.append(f"| {(sn['t'] - ts[0]) / 60000:.1f} | {g('imu_max', 0) / 1000:.1f} | {g('imu_missed', 0)} | {g('rec_missed', 0)} "
                  f"| {g('loop_max', 0) / 1000:.1f} | {sn['max_any'] / 1000:.1f} | {g('sd_w', 0)} / {g('sd_w_max', 0) / 1000:.1f} "
                  f"| {g('load', 0)} | {g('stack', 0)} | {g('heap', 0)} | {g('rx_drop', 0)} |")
     o += ["", "| Цикл | блоків записано | блоків прочитано | помилок SD | журнал цілий |", "|---|---|---|---|---|"]
