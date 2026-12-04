@@ -140,8 +140,12 @@ static status_t spi_xfer(void *ctx, const uint8_t *tx, uint8_t *rx, uint16_t n)
 {
   uint8_t t, r;
   for (uint16_t i = 0; i < n; i++) {
-    if (sd_reset_armed && tx && n == 512 && i == n / 2)
+    /* з задачі ОС: спершу назад на MSP, бо модель Wokwi не скидає CONTROL.SPSEL */
+    if (sd_reset_armed && tx && n == 512 && i == n / 2) {
+      __set_CONTROL(0);
+      __ISB();
       NVIC_SystemReset();
+    }
     t = tx ? tx[i] : 0xFF;
     HAL_StatusTypeDef s = HAL_SPI_TransmitReceive(ctx, &t, &r, 1, SPI_TIMEOUT_MS);
     if (s != HAL_OK)

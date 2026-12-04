@@ -242,11 +242,14 @@ static void sd_kick(void)
   xTaskNotifyGive(h[T_SD]);
 }
 
-/* без наздоганяння, як і в super loop: прострочений період не повторюється */
+/* без наздоганяння, як і в super loop: прострочений період не повторюється. Задача, що не вклалась
+   у період (timeout I2C при відмові), спить хоча б тік, інакше нижчі пріоритети голодують */
 static void period_wait(TickType_t *last, TickType_t per)
 {
-  if (xTaskDelayUntil(last, per ? per : 1) == pdFALSE)
+  if (xTaskDelayUntil(last, per ? per : 1) == pdFALSE) {
+    ulTaskNotifyTake(pdTRUE, 1);
     *last = xTaskGetTickCount();
+  }
 }
 
 static void t_btn(void *p)
