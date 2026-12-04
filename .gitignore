@@ -12,3 +12,10 @@ build/
 _tools/
 *.log
 screenshot*.png
+!docs/captures/*.vcd
+!docs/metrics/*.log
+!docs/metrics/*/*.log
+firmware/Projects/Makefile
+tests/build/
+firmware/.mxproject
+__pycache__/

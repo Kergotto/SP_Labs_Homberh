@@ -1,0 +1,75 @@
+
+Motion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=2734324
+SELFTEST BEGIN
+ST clock PASS sysclk_hz=48000000
+ST i2c_nack PASS addr=0x3D expect=NACK got=NACK
+ST mpu6050 PASS who=0x68 acc_mg=0,0,1000 norm_mg=1000 temp_c=24.01 gyro_raw=0,0,0 st=OK
+ST ssd1306 PASS addr=0x3C init_bytes=25 pages=8 st=OK
+ST sdcard PASS v2=1 hc=1 ocr=0xC0FF8000 lba=1000 match=512/512 st=OK
+ST servo PASS pan_us=1000,2000 tilt_us=1500
+ST pot PASS raw=1201 mv=967 deadzone_deg=3
+ST button PASS level=released
+SELFTEST END fail=0 pass=8
+REC scan blocks=0 samples=0 stop=magic
+OK reset
+T t_ms=1572 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=FAIL load=0
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=FAIL fails=53 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+T t_ms=2566 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=56
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=FAIL fails=54 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+T t_ms=3579 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=45
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+T t_ms=4574 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=FAIL load=76
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=FAIL fails=53 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+T t_ms=5573 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=38
+STATS fw=2734324 t_ms=6062 mode=LIVE
+STAT name=imu n=491 min_us=1879 avg_us=5244 max_us=10945
+STAT name=pot n=104 min_us=69 avg_us=96 max_us=106
+STAT name=rec_play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=oled n=52 min_us=305 avg_us=1736 max_us=13100
+STAT name=telemetry n=5 min_us=8328 avg_us=8379 max_us=8524
+STAT name=cmd n=7 min_us=1367 avg_us=8253 max_us=9588
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=19589 min_us=104 avg_us=249 max_us=23575
+OP name=sd_write_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=6 min_us=11304 avg_us=11976 max_us=12639
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=7 min_us=22 avg_us=3262 max_us=8873
+JIT name=imu period_us=10000 n=491 min_us=-7963 max_us=13642 missed=29 hist=274,142,57,17,0,0
+JIT name=rec_play period_us=20000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0,0
+JIT name=oled period_us=100000 n=52 min_us=-9011 max_us=9982 missed=0 hist=14,8,20,9,0,0
+JIT name=telemetry period_us=1000000 n=5 min_us=-5983 max_us=12670 missed=0 hist=0,1,1,2,0,0
+LOAD last=59 min=38 max=76
+RX bytes=50 dropped=0 ore=0 cmds=7
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=848 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDEVT t_us=2415 name=boot arg=0
+EVT t_us=13421 name=st_item arg=0
+EVT t_us=18429 name=st_item arg=1
+EVT t_us=31317 name=st_item arg=2
+EVT t_us=140914 name=st_item arg=3
+EVT t_us=269704 name=st_item arg=4
+EVT t_us=393672 name=st_item arg=5
+EVT t_us=398263 name=st_item arg=6
+EVT t_us=401254 name=st_item arg=7
+EVT t_us=403978 name=selftest arg=0
+EVT t_us=564262 name=loop arg=0
+EVT t_us=566074 name=imu_first arg=0
+EVT t_us=861847 name=cmd arg=1
+EVT t_us=1197027 name=imu_fail arg=2
+EVT t_us=1768781 name=cmd arg=1
+EVT t_us=1868437 name=imu_ok arg=61
+EVT t_us=2361945 name=cmd arg=2
+EVT t_us=2797026 name=imu_fail arg=2
+EVT t_us=3370781 name=cmd arg=3
+EVT t_us=3470436 name=imu_ok arg=62
+EVT t_us=3962003 name=cmd arg=4
+EVT t_us=4397026 name=imu_fail arg=2
+EVT t_us=4968778 name=cmd arg=5
+EVT t_us=5068435 name=imu_ok arg=61
+EVT t_us=5562018 name=cmd arg=6
+EVT t_us=6061900 name=cmd arg=7
+EVT t_us=6194567 name=cmd arg=8
+EVT END n=27

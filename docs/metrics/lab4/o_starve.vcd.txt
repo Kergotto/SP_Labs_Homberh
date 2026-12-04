@@ -1,0 +1,15 @@
+# firmware/build/o_starve.vcd тривалість 5.50 с, величини в мкс
+IMU_PERIOD n=486 min=9742.5 avg=10001.9 max=10745.3
+IMU_TASK n=487 min=1994.0 avg=2058.5 max=3141.9
+IMU_JITTER nominal=10008 over_1ms=0 over_10ms=0
+LONG_SD n=1 min=78261.4 avg=78261.4 max=78261.4
+LONG_OLED n=7 min=22551.7 avg=23160.5 max=25496.0
+BTN_LATENCY n=1 min=2440.1 avg=2440.1 max=2440.1
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=1 reacted=1 during_sd=0 during_oled=0
+REACT_HANDLER n=1 min=155.5 avg=155.5 max=155.5
+PWM_PAN_PERIOD n=274 min=20000.0 avg=20000.0 max=20000.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=269,min=1500.0,max=1500.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=1 near_100ms=0 near_500ms=0

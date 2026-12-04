@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+firmware = 'firmware/build/firmware.hex'
+elf = 'firmware/build/firmware.elf'
+# тривала робота: tools/long_run.py підключається до UART симулятора VS Code
+rfc2217ServerPort = 4000

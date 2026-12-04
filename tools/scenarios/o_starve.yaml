@@ -1,0 +1,33 @@
+name: o_starve
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 300ms
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
+  - write-serial: [102, 97, 117, 108, 116, 32, 115, 112, 105, 110, 32, 51, 48, 48, 48, 10]
+  - delay: 1000ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn
+      name: pressed
+      value: 0
+  - delay: 2300ms
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
+  - write-serial: [13, 10]
+  - delay: 100ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [101, 118, 116, 10]
+  - wait-serial: 'EVT END'
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
+  - delay: 100ms

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" font-family="DejaVu Sans" font-size="15">
+<rect width="1200" height="640" fill="#ffffff"/>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+</defs>
+<text x="40" y="36" font-size="18" font-weight="bold" fill="#1f2328">app_poll(): один прохід super loop</text>
+<g fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5">
+<rect x="40" y="60" width="560" height="52" rx="6"/>
+<rect x="40" y="128" width="560" height="52" rx="6"/>
+<rect x="40" y="196" width="560" height="52" rx="6"/>
+<rect x="40" y="264" width="560" height="52" rx="6"/>
+<rect x="40" y="332" width="560" height="52" rx="6"/>
+<rect x="40" y="400" width="560" height="52" rx="6"/>
+<rect x="40" y="468" width="560" height="52" rx="6"/>
+<rect x="40" y="536" width="560" height="52" rx="6"/>
+</g>
+<g fill="#fff1f0" stroke="#cf222e" stroke-width="1.5">
+<rect x="40" y="332" width="560" height="52" rx="6"/>
+<rect x="40" y="400" width="560" height="52" rx="6"/>
+<rect x="40" y="468" width="560" height="52" rx="6"/>
+</g>
+<g fill="#1f2328">
+<text x="56" y="84" font-weight="bold">1. btn_task</text><text x="56" y="103" font-size="13" fill="#57606a">подія: прапорець від EXTI, антидребезг 30 мс → зміна режиму</text>
+<text x="56" y="152" font-weight="bold">2. cmd_feed</text><text x="56" y="171" font-size="13" fill="#57606a">подія: один рядок з кільця RX → команда, відповідь у UART</text>
+<text x="56" y="220" font-weight="bold">3. imu_task · 10 мс</text><text x="56" y="239" font-size="13" fill="#57606a">I²C burst 14 Б (1.9 мс), фільтр, мертва зона, CCR TIM3</text>
+<text x="56" y="288" font-weight="bold">4. pot_task · 50 мс</text><text x="56" y="307" font-size="13" fill="#57606a">ADC → мертва зона 0–10°</text>
+<text x="56" y="356" font-weight="bold">5. rec_task / play_task · 20 мс</text><text x="56" y="375" font-size="13" fill="#57606a">кожні 125 зразків: SD 512 Б – запис 57 мс / читання 55 мс + CRC 11 мс</text>
+<text x="56" y="424" font-weight="bold">6. oled_task · 100 мс</text><text x="56" y="443" font-size="13" fill="#57606a">змінений рядок = сторінка 131 Б по I²C, 12.7 мс; до 3 сторінок</text>
+<text x="56" y="492" font-weight="bold">7. tele_task · 1 с</text><text x="56" y="511" font-size="13" fill="#57606a">рядок T … ≈ 97 Б, блокуюча передача 8.4 мс</text>
+<text x="56" y="560" font-weight="bold">8. led_task · 100 мс</text><text x="56" y="579" font-size="13" fill="#57606a">LD4: 1 Гц норма, 5 Гц при відмові IMU</text>
+</g>
+<path d="M610,562 C690,562 690,86 610,86" fill="none" stroke="#1f2328" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="700" y="330" fill="#1f2328" font-size="14">наступний</text><text x="700" y="348" fill="#1f2328" font-size="14">прохід</text>
+<text x="40" y="618" font-size="13" fill="#cf222e">червоне – задачі з довгими блокуючими операціями: доки вони йдуть, решта циклу стоїть</text>
+<g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+<rect x="800" y="60" width="360" height="74" rx="6"/>
+<rect x="800" y="170" width="360" height="74" rx="6"/>
+<rect x="800" y="280" width="360" height="74" rx="6"/>
+</g>
+<g fill="#1f2328">
+<text x="816" y="86" font-weight="bold">EXTI4_15 (PA10), пріоритет 1</text><text x="816" y="108" font-size="13" fill="#57606a">мітка часу першого спаду,</text><text x="816" y="125" font-size="13" fill="#57606a">рівень лінії → btn_pending</text>
+<text x="816" y="196" font-weight="bold">USART2 RXNE, пріоритет 1</text><text x="816" y="218" font-size="13" fill="#57606a">байт + такт прийому →</text><text x="816" y="235" font-size="13" fill="#57606a">кільце 512 Б</text>
+<text x="816" y="306" font-weight="bold">SysTick, пріоритет 0</text><text x="816" y="328" font-size="13" fill="#57606a">uwTick → cycles(), micros()</text>
+</g>
+<path d="M800,97 L604,90" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m)"/>
+<path d="M800,207 L604,158" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m)"/>
+<text x="800" y="400" font-size="13" fill="#57606a">пунктир – дані від ISR, які цикл забирає</text>
+<text x="800" y="418" font-size="13" fill="#57606a">у критичній секції (__disable_irq)</text>
+</svg>

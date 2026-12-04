@@ -1,0 +1,15 @@
+# firmware/build/s1_idle.vcd тривалість 11.25 с, величини в мкс
+IMU_PERIOD n=1048 min=2044.0 avg=10190.5 max=132440.7
+IMU_TASK n=1049 min=1785.7 avg=1859.1 max=1879.8
+IMU_JITTER nominal=10023 over_1ms=11 over_10ms=3
+LONG_SD n=0
+LONG_OLED n=4 min=12653.0 avg=12658.3 max=12664.3
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=0
+PWM_PAN_PERIOD n=562 min=20000.0 avg=20000.0 max=20006.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=557,min=1500.0,max=1506.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=20 near_100ms=0 near_500ms=20

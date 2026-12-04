@@ -1,0 +1,114 @@
+
+Motion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=2734324
+SELFTEST BEGIN
+ST clock PASS sysclk_hz=48000000
+ST i2c_nack PASS addr=0x3D expect=NACK got=NACK
+ST mpu6050 PASS who=0x68 acc_mg=0,0,1000 norm_mg=1000 temp_c=24.01 gyro_raw=0,0,0 st=OK
+ST ssd1306 PASS addr=0x3C init_bytes=25 pages=8 st=OK
+ST sdcard PASS v2=1 hc=1 ocr=0xC0FF8000 lba=1000 match=512/512 st=OK
+ST servo PASS pan_us=1000,2000 tilt_us=1500
+ST pot PASS raw=1201 mv=967 deadzone_deg=3
+ST button PASS level=released
+SELFTEST END fail=0 pass=8
+REC scan blocks=0 samples=0 stop=magic
+OK reset
+T t_ms=1579 mode=LIVE pitch=0 roll=28 dz=3 pan_us=1666 tilt_us=1500 imu=OK load=29
+T t_ms=2579 mode=LIVE pitch=0 roll=-23 dz=3 pan_us=1367 tilt_us=1500 imu=OK load=29
+T t_ms=3577 mode=LIVE pitch=0 roll=25 dz=3 pan_us=1650 tilt_us=1500 imu=OK load=34
+T t_ms=4579 mode=LIVE pitch=0 roll=-23 dz=3 pan_us=1362 tilt_us=1500 imu=OK load=33
+T t_ms=5577 mode=LIVE pitch=0 roll=24 dz=3 pan_us=1638 tilt_us=1500 imu=OK load=33
+STATUS mode=LIVE pitch=0 roll=7 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1538 tilt_us=1500
+T t_ms=6577 mode=LIVE pitch=0 roll=-25 dz=3 pan_us=1362 tilt_us=1500 imu=OK load=33
+T t_ms=7577 mode=LIVE pitch=0 roll=24 dz=3 pan_us=1633 tilt_us=1500 imu=OK load=33
+T t_ms=8564 mode=LIVE pitch=0 roll=-24 dz=3 pan_us=1362 tilt_us=1500 imu=OK load=32
+T t_ms=9579 mode=LIVE pitch=0 roll=24 dz=3 pan_us=1633 tilt_us=1500 imu=OK load=33
+T t_ms=10579 mode=LIVE pitch=0 roll=-23 dz=3 pan_us=1362 tilt_us=1500 imu=OK load=33
+STATUS mode=LIVE pitch=0 roll=-7 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1462 tilt_us=1500
+T t_ms=11577 mode=LIVE pitch=0 roll=24 dz=3 pan_us=1633 tilt_us=1500 imu=OK load=33
+T t_ms=12579 mode=LIVE pitch=0 roll=-23 dz=3 pan_us=1367 tilt_us=1500 imu=OK load=34
+T t_ms=13577 mode=LIVE pitch=0 roll=24 dz=3 pan_us=1638 tilt_us=1500 imu=OK load=33
+T t_ms=14579 mode=LIVE pitch=0 roll=-23 dz=3 pan_us=1373 tilt_us=1500 imu=OK load=32
+T t_ms=15577 mode=LIVE pitch=0 roll=25 dz=3 pan_us=1650 tilt_us=1500 imu=OK load=33
+STATUS mode=LIVE pitch=0 roll=8 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1550 tilt_us=1500
+T t_ms=16579 mode=LIVE pitch=0 roll=-23 dz=3 pan_us=1373 tilt_us=1500 imu=OK load=32
+T t_ms=17579 mode=LIVE pitch=0 roll=23 dz=3 pan_us=1633 tilt_us=1500 imu=OK load=34
+T t_ms=18579 mode=LIVE pitch=0 roll=-24 dz=3 pan_us=1362 tilt_us=1500 imu=OK load=33
+T t_ms=19579 mode=LIVE pitch=0 roll=23 dz=3 pan_us=1627 tilt_us=1500 imu=OK load=33
+T t_ms=20579 mode=LIVE pitch=0 roll=-24 dz=3 pan_us=1367 tilt_us=1500 imu=OK load=33
+STATUS mode=LIVE pitch=0 roll=-8 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1450 tilt_us=1500
+OK mode=REC
+T t_ms=21564 mode=REC pitch=0 roll=-4 dz=3 pan_us=1467 tilt_us=1500 imu=OK load=33
+T t_ms=22579 mode=REC pitch=0 roll=18 dz=3 pan_us=1600 tilt_us=1500 imu=OK load=35
+T t_ms=23564 mode=REC pitch=0 roll=-17 dz=3 pan_us=1406 tilt_us=1500 imu=OK load=33
+T t_ms=24579 mode=REC pitch=0 roll=16 dz=3 pan_us=1588 tilt_us=1500 imu=OK load=34
+T t_ms=25564 mode=REC pitch=0 roll=-17 dz=3 pan_us=1400 tilt_us=1500 imu=OK load=39
+T t_ms=26579 mode=REC pitch=0 roll=18 dz=3 pan_us=1605 tilt_us=1500 imu=OK load=34
+T t_ms=27592 mode=REC pitch=0 roll=-15 dz=3 pan_us=1406 tilt_us=1500 imu=OK load=40
+OK mode=PLAY
+T t_ms=28579 mode=PLAY pitch=0 roll=-3 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=34
+T t_ms=29566 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1511 tilt_us=1500 imu=OK load=44
+T t_ms=30566 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1516 tilt_us=1500 imu=OK load=25
+T t_ms=31566 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1423 tilt_us=1500 imu=OK load=27
+T t_ms=32566 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1622 tilt_us=1500 imu=OK load=21
+T t_ms=33566 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1356 tilt_us=1500 imu=OK load=21
+OK mode=LIVE
+STATS fw=2734324 t_ms=34063 mode=LIVE
+STAT name=imu n=3182 min_us=1852 avg_us=1943 max_us=2056
+STAT name=pot n=659 min_us=69 avg_us=92 max_us=116
+STAT name=rec_play n=595 min_us=61 avg_us=535 max_us=67005
+STAT name=oled n=331 min_us=305 avg_us=11670 max_us=38975
+STAT name=telemetry n=33 min_us=8399 avg_us=8518 max_us=8643
+STAT name=cmd n=8 min_us=1367 avg_us=21911 max_us=133699
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=175507 min_us=104 avg_us=172 max_us=175063
+OP name=sd_write_block n=3 min_us=56541 avg_us=56543 max_us=56544
+OP name=sd_read_block n=3 min_us=54965 avg_us=54965 max_us=54966
+OP name=oled_page n=292 min_us=12634 avg_us=12644 max_us=12753
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=8 min_us=23 avg_us=3103 max_us=24171
+JIT name=imu period_us=10000 n=3182 min_us=-7946 max_us=132215 missed=138 hist=2408,196,86,476,10,5
+JIT name=rec_play period_us=20000 n=595 min_us=-19763 max_us=68739 missed=26 hist=390,30,9,148,14,3
+JIT name=oled period_us=100000 n=331 min_us=-50328 max_us=132293 missed=1 hist=165,51,92,16,3,3
+JIT name=telemetry period_us=1000000 n=33 min_us=-15395 max_us=15393 missed=0 hist=10,2,9,11,0,0
+LOAD last=27 min=21 max=44
+RX bytes=91 dropped=0 ore=0 cmds=8
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=872 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDEVT t_us=2415 name=boot arg=0
+EVT t_us=13421 name=st_item arg=0
+EVT t_us=18429 name=st_item arg=1
+EVT t_us=31317 name=st_item arg=2
+EVT t_us=140914 name=st_item arg=3
+EVT t_us=269704 name=st_item arg=4
+EVT t_us=393672 name=st_item arg=5
+EVT t_us=398263 name=st_item arg=6
+EVT t_us=401254 name=st_item arg=7
+EVT t_us=403978 name=selftest arg=0
+EVT t_us=564262 name=loop arg=0
+EVT t_us=566074 name=imu_first arg=0
+EVT t_us=861847 name=cmd arg=1
+EVT t_us=6162114 name=cmd arg=1
+EVT t_us=11162198 name=cmd arg=2
+EVT t_us=16162317 name=cmd arg=3
+EVT t_us=21162339 name=cmd arg=4
+EVT t_us=21187233 name=cmd arg=5
+EVT t_us=21187421 name=mode arg=1
+EVT t_us=23757701 name=sd_w arg=0
+EVT t_us=23814300 name=sd_w_done arg=0
+EVT t_us=26391804 name=sd_w arg=1
+EVT t_us=26448401 name=sd_w_done arg=0
+EVT t_us=27662698 name=cmd arg=6
+EVT t_us=27673014 name=sd_w arg=2
+EVT t_us=27729600 name=sd_w_done arg=0
+EVT t_us=27729732 name=sd_r arg=0
+EVT t_us=27784753 name=sd_r_done arg=0
+EVT t_us=27794984 name=mode arg=2
+EVT t_us=30309834 name=sd_r arg=1
+EVT t_us=30364853 name=sd_r_done arg=0
+EVT t_us=32849828 name=sd_r arg=2
+EVT t_us=32904848 name=sd_r_done arg=0
+EVT t_us=33662853 name=cmd arg=7
+EVT t_us=33662959 name=mode arg=0
+EVT t_us=34062563 name=cmd arg=8
+EVT t_us=34204751 name=cmd arg=9
+EVT END n=37

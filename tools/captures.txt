@@ -1,0 +1,12 @@
+# ім'я                      запис   від_мс  до_мс   що відбувається
+i2c_nack_0x3d               bus     12.9    13.4    самотест: адреса 0x3D без пристрою (свідома аномалія – NACK)
+i2c_mpu6050_whoami          bus     18.3    18.85   запис 0x75, читання WHO_AM_I
+i2c_mpu6050_init_config     bus     18.8    20.33   PWR_MGMT_1, SMPLRT_DIV, CONFIG, GYRO_CONFIG, ACCEL_CONFIG
+i2c_mpu6050_burst_read      bus     20.3    22.2    запис 0x3B, читання 14 байтів
+i2c_ssd1306_init_page0      bus     32.3    47.7    25 команд ініціалізації, адреса сторінки 0, 128 байтів даних
+spi_sd_init                 bus     143.0   150.9   80 тактів при CS=1, CMD0, CMD8, CMD55+ACMD41, CMD58
+spi_sd_write_block          bus     150.85  206.7   CMD24, токен 0xFE, 512 байтів, data response, busy
+spi_sd_read_block           bus     206.7   260.9   CMD17, токен 0xFE, 512 байтів
+uart_selftest_mpu_line      bus     23.8    32.45   рядок «ST mpu6050 PASS ...»
+pwm_pan_1000_2000           bus     280.0   390.0   самотест серво: 3 періоди по 1000 мкс, 3 по 2000 мкс
+adc_mark_loop               timing  400.0   440.0   цикл 10 мс: читання IMU, MARK = час перетворення АЦП

@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker image
+        run: make image
+      - name: Build (layer check, -Wall -Wextra -Werror)
+        run: make build
+      - name: Host tests and coverage
+        run: make test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-and-coverage
+          path: |
+            firmware/build/firmware.elf
+            firmware/build/firmware.hex
+            tests/build/coverage.txt

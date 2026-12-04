@@ -1,0 +1,18 @@
+# firmware/build/s_fail.vcd тривалість 6.39 с, величини в мкс
+IMU_PERIOD n=528 min=2045.0 avg=11022.2 max=137748.5
+IMU_TASK n=529 min=1785.7 avg=4961.8 max=10888.8
+IMU_JITTER nominal=10056 over_1ms=65 over_10ms=12
+LONG_SD n=0
+LONG_OLED n=10 min=11320.8 avg=12259.0 max=12664.3
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=0
+PWM_PAN_PERIOD n=319 min=20000.0 avg=20000.0 max=20006.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=314,min=1500.0,max=1506.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=25 near_100ms=18 near_500ms=5
+SDA_FAULT start_ms=1163.6 low_ms=700.0 pan_center_after_ms=0.9 pan_back_after_release_ms=-1.0
+SDA_FAULT start_ms=2763.6 low_ms=700.0 pan_center_after_ms=0.9 pan_back_after_release_ms=-1.0
+SDA_FAULT start_ms=4363.6 low_ms=700.0 pan_center_after_ms=0.9 pan_back_after_release_ms=-1.0
