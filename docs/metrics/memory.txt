@@ -1,0 +1,78 @@
+# Пам'ять прошивки 2734324, arm-none-eabi-gcc -Os, newlib-nano
+## print-memory-usage
+Memory region         Used Size  Region Size  %age Used
+             RAM:        6800 B        12 KB     55.34%
+           FLASH:       26868 B        32 KB     81.99%
+## size -A
+.isr_vector            192   134217728
+.text                24236   134217920
+.rodata               2208   134242156
+.ARM.extab               0   134244364
+.ARM                     0   134244364
+.preinit_array           0   134244364
+.init_array              4   134244364
+.fini_array              4   134244368
+.data                  216   536870912
+.bss                  4020   536871128
+._user_heap_stack     2564   536875148
+.ARM.attributes         40           0
+.comment                51           0
+.debug_info         168279           0
+.debug_abbrev        21784           0
+.debug_aranges        5488           0
+.debug_ranges         9080           0
+.debug_line         119561           0
+.debug_str           28410           0
+.debug_frame         16404           0
+.debug_loc          103158           0
+Total               505699
+## RAM: найбільші символи (.bss/.data, байти)
+536872216 00001896 b a.0
+536874628 00000512 b wr.1
+536874116 00000512 b rd.0
+536871684 00000512 b rx_buf
+536871516 00000148 B huart2
+536871012 00000104 d b
+536871340 00000100 B hspi1
+536871156 00000100 B hadc1
+536870916 00000096 d impure_data
+536871256 00000084 B hi2c1
+536871440 00000076 B htim3
+536871132 00000024 b object.0
+## FLASH: найбільші функції та константи (байти)
+134225320 00001840 T app_poll
+134228184 00000716 T cmd_exec
+134219564 00000656 T main
+134232132 00000624 T HAL_RCC_OscConfig
+134238008 00000564 T HAL_SPI_TransmitReceive
+134234672 00000556 T HAL_ADC_ConfigChannel
+134233924 00000552 T HAL_ADC_Init
+134227160 00000540 T app_stats
+134218952 00000460 T __divsi3
+134222984 00000440 T sd_init
+134240696 00000380 T UART_SetConfig
+134235604 00000364 T HAL_ADCEx_Calibration_Start
+134233532 00000360 T HAL_GPIO_Init
+134229076 00000352 T fmt_vsn
+134232832 00000344 T HAL_RCC_ClockConfig
+## Стек: статична оцінка (-fstack-usage + -fcallgraph-info=su)
+STACK_STATIC root=main bytes=1072
+  main(104) → app_main(16) → app_poll(288) → cmd_feed(32) → cmd_exec(88) → app_stats(168) → App/app.c:stat_line(56) → out(176) → [indirect]Platform/board.c:spi_xfer(56) → HAL_SPI_TransmitReceive(32) → Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_hal_spi.c:SPI_EndRxTxTransaction(16) → Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_hal_spi.c:SPI_WaitFifoStateUntilTimeout.constprop.0(40)
+STACK_STATIC root=USART2_IRQHandler bytes=40
+  USART2_IRQHandler(8) → board_uart_irq(24) → Platform/board.c:cycles(8)
+STACK_STATIC root=EXTI4_15_IRQHandler bytes=32
+  EXTI4_15_IRQHandler(8) → board_btn_irq(16) → Platform/board.c:cycles(8)
+STACK_STATIC root=SysTick_Handler bytes=8
+  SysTick_Handler(8)
+NO_INFO HAL_GetTick HAL_IncTick HAL_InitTick memcpy memset strcmp strcpy
+## Найбільші кадри (.su)
+App/app.c:326:6:app_poll	288	static
+App/selftest.c:54:13:t_mpu	240	static
+App/selftest.c:70:13:t_oled	232	static
+App/fmt.c:84:6:out	176	static
+App/app.c:392:6:app_stats	168	static
+App/app.c:295:6:app_start	168	static
+App/selftest.c:85:13:t_sd	160	static
+Devices/ssd1306.c:42:10:ssd1306_page	152	static
+App/selftest.c:108:13:t_servo	104	static
+App/app.c:422:6:app_stats_reset	104	static

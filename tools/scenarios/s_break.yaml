@@ -1,0 +1,40 @@
+name: s_break
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [109, 111, 100, 101, 32, 114, 101, 99, 10]
+  - delay: 300ms
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 49, 48, 10]
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 3000ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 56, 10]
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 3000ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 54, 10]
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 3000ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 52, 10]
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 3000ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 51, 10]
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 3000ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 50, 10]
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 3000ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [112, 101, 114, 105, 111, 100, 32, 105, 109, 117, 32, 49, 48, 10]
+  - delay: 100ms

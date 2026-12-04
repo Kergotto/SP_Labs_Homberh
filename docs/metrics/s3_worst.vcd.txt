@@ -1,0 +1,15 @@
+# firmware/build/s3_worst.vcd тривалість 64.28 с, величини в мкс
+IMU_PERIOD n=5949 min=2014.7 avg=10709.1 max=180314.6
+IMU_TASK n=5949 min=1785.7 avg=1865.8 max=2645.2
+IMU_JITTER nominal=9982 over_1ms=625 over_10ms=121
+LONG_SD n=37 min=54978.4 avg=55967.9 max=58887.0
+LONG_OLED n=288 min=12650.2 avg=12668.0 max=13004.0
+BTN_LATENCY n=30 min=31.0 avg=33114.4 max=103619.7
+BTN_LATENCY_DURING_LONG n=17 min=12364.7 avg=57407.6 max=103619.7
+BTN presses=30 reacted=30 during_sd=16 during_oled=1
+REACT_HANDLER n=30 min=90.0 avg=28827.0 max=134548.8
+PWM_PAN_PERIOD n=3213 min=20000.0 avg=20000.0 max=20006.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=1272,min=1495.0,max=1506.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=10 min=18915.4 avg=22715.4 max=35915.4
+FR05 markers=10 no_change=0 over_50ms=0
+LED half_periods=125 near_100ms=0 near_500ms=117
