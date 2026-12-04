@@ -1,0 +1,15 @@
+# firmware/build/s_break.vcd тривалість 21.69 с, величини в мкс
+IMU_PERIOD n=4613 min=2704.2 avg=4563.1 max=10263.3
+IMU_TASK n=4614 min=1769.3 avg=2074.4 max=3665.1
+IMU_JITTER nominal=3029 over_1ms=1376 over_10ms=0
+LONG_SD n=21 min=30381.2 avg=96943.4 max=363082.0
+LONG_OLED n=12 min=22546.5 avg=24541.1 max=28475.6
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=0
+PWM_PAN_PERIOD n=1084 min=20000.0 avg=20000.0 max=20000.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=1079,min=1500.0,max=1500.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=34 near_100ms=0 near_500ms=21

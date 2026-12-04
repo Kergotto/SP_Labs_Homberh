@@ -1,0 +1,78 @@
+# ЛР4: пам'ять обох прошивок, виміряно 2026-12-04
+# ЛР4 – e1c29a9 (FreeRTOS), ЛР3 – 2734324 (super loop), однаковий тулчейн (Docker stm32-build)
+
+## --print-memory-usage
+ЛР4: FLASH 32752 / 32768 Б (99.95 %), RAM 10928 / 12288 Б (88.93 %)
+ЛР3: FLASH 26868 / 32768 Б (82.0 %),  RAM 6800 / 12288 Б (55.3 %)
+
+## size -A (Б)
+секція      ЛР3     ЛР4
+.text     24236   29436
+.rodata    2208    2816
+.data       216     300
+.bss       4020    9084   (ЛР4: з них heap FreeRTOS 5632)
+MSP+heap   2564    1544   (резерв лінкер-скрипта)
+
+## Стеки, Б: зарезервовано / використано (найгірший прогін)
+ЛР3  один стек             2048 / 912 (S3), 1088 (s_break)
+ЛР4  MSP (ISR, старт)      1536 / 728
+ЛР4  задачі + idle         4464 / 2536 (S3 і всі сценарії ЛР3, сума (стек − free_min) × 4)
+ЛР4  разом                 6000 / 3264
+
+## Розклад за складовими: tools/mem_breakdown.py
+# firmware/build/firmware.map
+складова                 об’єкт                   flash     ram
+App                      app.o                     5399       0
+App                      cmd.o                     1250       0
+App                      selftest.o                1642       0
+Core, startup            main.o                     688     408
+Core, startup            stm32c0xx_hal_msp.o        532       0
+Devices                  sdcard.o                  1125       0
+HAL                      stm32c0xx_hal_rcc.o       1124       0
+HAL                      stm32c0xx_hal_spi.o       1274       0
+HAL                      stm32c0xx_hal_tim.o       1670       0
+HAL                      stm32c0xx_hal_uart.o      1171       0
+Os (задачі, обгортки)    os.o                      3415    2727
+Platform                 board.o                   1728     147
+ядро FreeRTOS            heap_1.o                   138    5640
+ядро FreeRTOS            list.o                     104       0
+ядро FreeRTOS            port.o                     412       4
+ядро FreeRTOS            portasm.o                  166       0
+ядро FreeRTOS            queue.o                   1454       0
+ядро FreeRTOS            tasks.o                   2989     288
+
+РАЗОМ ядро FreeRTOS               5263    5932
+РАЗОМ App                        10200       4
+РАЗОМ HAL                         6631       9
+РАЗОМ Os (задачі, обгортки)       3415    2727
+РАЗОМ Core, startup               1690     416
+РАЗОМ Platform                    1728     147
+РАЗОМ Devices                     1820       0
+РАЗОМ libc, libgcc                1628     128
+РАЗОМ за об’єктами               32375    9363
+резерв стека MSP і heap libc         0    1540
+
+# тег lab3: firmware/build/firmware.map
+складова                 об’єкт                   flash     ram
+App                      app.o                     5074    1896
+App                      cmd.o                     1206       0
+App                      selftest.o                1642    1024
+Core, startup            main.o                     796     508
+Core, startup            stm32c0xx_hal_msp.o        652       0
+Devices                  sdcard.o                  1125       0
+HAL                      stm32c0xx_hal_adc.o       1686       0
+HAL                      stm32c0xx_hal_i2c.o       1178       0
+HAL                      stm32c0xx_hal_rcc.o       1124       0
+HAL                      stm32c0xx_hal_spi.o       1274       0
+HAL                      stm32c0xx_hal_tim.o       1924       0
+HAL                      stm32c0xx_hal_uart.o      1397       0
+Platform                 board.o                   1438     649
+
+РАЗОМ App                         9741    2924
+РАЗОМ HAL                        10151       9
+РАЗОМ Core, startup               1930     516
+РАЗОМ Platform                    1438     649
+РАЗОМ Devices                     1804       0
+РАЗОМ libc, libgcc                1536     128
+РАЗОМ за об’єктами               26600    4226
+резерв стека MSP і heap libc         0    2564

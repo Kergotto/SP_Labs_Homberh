@@ -109,7 +109,7 @@ def fmt(x, unit):
         s = f"{x:.2f}" if abs(x) < 10 else f"{x:.1f}"
     else:
         s = f"{x:.0f}"
-    return s.replace(".", ",") + (" " + unit if unit else "")
+    return s + (" " + unit if unit else "")
 
 
 def rel(a, b):
@@ -119,7 +119,7 @@ def rel(a, b):
         return "без змін"
     if a > 0 and b > 0 and max(a, b) / min(a, b) >= 2:
         k = max(a, b) / min(a, b)
-        return f"у {k:.0f} разів {'менше' if b < a else 'більше'}".replace(".", ",")
+        return f"у {k:.0f} разів {'менше' if b < a else 'більше'}"
     if a == 0:
         return "з 0"
     return f"{(b - a) / a * 100:+.0f} %"

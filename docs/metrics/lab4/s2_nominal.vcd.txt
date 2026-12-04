@@ -1,0 +1,15 @@
+# firmware/build/s2_nominal.vcd тривалість 34.70 с, величини в мкс
+IMU_PERIOD n=3406 min=9739.6 avg=9999.8 max=10266.0
+IMU_TASK n=3407 min=1963.0 avg=2210.9 max=3474.8
+IMU_JITTER nominal=10000 over_1ms=0 over_10ms=0
+LONG_SD n=7 min=74180.1 avg=77489.9 max=82788.5
+LONG_OLED n=292 min=22544.0 avg=23999.8 max=26094.4
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=0
+PWM_PAN_PERIOD n=1734 min=20000.0 avg=20000.0 max=20000.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=138,min=1495.0,max=1505.0 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=23 min=9325.4 avg=10194.9 max=29325.3
+FR05 markers=23 no_change=0 over_50ms=0
+LED half_periods=65 near_100ms=0 near_500ms=61

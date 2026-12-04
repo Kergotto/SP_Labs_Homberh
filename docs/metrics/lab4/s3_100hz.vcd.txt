@@ -1,0 +1,15 @@
+# firmware/build/s3_100hz.vcd тривалість 64.53 с, величини в мкс
+IMU_PERIOD n=6389 min=6319.2 avg=10000.0 max=13775.2
+IMU_TASK n=6390 min=1800.5 avg=2090.1 max=5396.6
+IMU_JITTER nominal=9995 over_1ms=10 over_10ms=0
+LONG_SD n=0
+LONG_OLED n=283 min=1840.0 avg=20999.5 max=27972.8
+BTN_LATENCY n=30 min=271.9 avg=1856.1 max=3051.8
+BTN_LATENCY_DURING_LONG n=3 min=271.9 avg=494.6 max=818.6
+BTN presses=30 reacted=30 during_sd=0 during_oled=3
+REACT_HANDLER n=30 min=155.2 avg=424.3 max=1583.2
+PWM_PAN_PERIOD n=3225 min=20000.0 avg=20000.0 max=20000.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=1867,min=1495.0,max=1500.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=10 min=16325.4 avg=27125.3 max=30325.3
+FR05 markers=10 no_change=0 over_50ms=0
+LED half_periods=122 near_100ms=0 near_500ms=110

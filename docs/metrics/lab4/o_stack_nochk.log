@@ -1,0 +1,42 @@
+
+Motion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=e1c29a9 | FreeRTOS V11.1.0 tick=1000
+SELFTEST BEGIN
+ST clock PASS sysclk_hz=48000000
+ST i2c_nack PASS addr=0x3D expect=NACK got=NACK
+ST mpu6050 PASS who=0x68 acc_mg=0,0,1000 norm_mg=1000 temp_c=24.01 gyro_raw=0,0,0 st=OK
+ST ssd1306 PASS addr=0x3C init_bytes=25 pages=8 st=OK
+ST sdcard PASS v2=1 hc=1 ocr=0xC0FF8000 lba=1000 match=512/512 st=OK
+ST servo PASS pan_us=1000,2000 tilt_us=1500
+ST pot PASS raw=1201 mv=967 deadzone_deg=3
+ST button PASS level=released
+SELFTEST END fail=0 pass=8
+REC scan blocks=0 samples=0 stop=magic
+TASKS run_us=295510 lock=mutex
+TASK name=btn prio=6 stack_words=96 free_min_words=66 run_us=633 cpu=0
+TASK name=imu prio=5 stack_words=128 free_min_words=49 run_us=69616 cpu=23
+TASK name=rec prio=4 stack_words=96 free_min_words=67 run_us=1852 cpu=0
+TASK name=cmd prio=3 stack_words=224 free_min_words=87 run_us=20057 cpu=6
+TASK name=sd prio=2 stack_words=136 free_min_words=107 run_us=122 cpu=0
+TASK name=ui prio=1 stack_words=208 free_min_words=69 run_us=76667 cpu=25
+TASK name=IDLE prio=0 stack_words=64 free_min_words=43 run_us=148797 cpu=50
+HEAP free=456 min_ever_free=456 total=5632 malloc_failed=0
+OSOP name=os_tick n=373 min_cyc=1017 avg_cyc=1258 max_cyc=3540
+OSOP name=ctx_switch n=0 min_cyc=0 avg_cyc=0 max_cyc=0
+OSOP name=i2c_wait n=78 min_cyc=1680 avg_cyc=5718 max_cyc=55058
+TASKS ENDOK stack
+T t_ms=1619 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=0
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+T t_ms=2620 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=100
+TASKS run_us=2105383 lock=mutex
+TASK name=btn prio=6 stack_words=96 free_min_words=66 run_us=8566 cpu=0
+TASK name=imu prio=5 stack_words=128 free_min_words=49 run_us=477693 cpu=22
+TASK name=rec prio=4 stack_words=96 free_min_words=67 run_us=13198 cpu=0
+TASK name=cmd prio=3 stack_words=224 free_min_words=87 run_us=126492 cpu=6
+TASK name=sd prio=2 stack_words=136 free_min_words=107 run_us=122 cpu=0
+TASK name=ui prio=1 stack_words=208 free_min_words=41 run_us=137655 cpu=6
+TASK name=<$ prio=0 stack_words=64 free_min_words=0 run_us=1 cpu=0
+HEAP free=24 min_ever_free=24 total=5632 malloc_failed=0
+OSOP name=os_tick n=2199 min_cyc=852 avg_cyc=1909 max_cyc=4688
+OSOP name=ctx_switch n=0 min_cyc=0 avg_cyc=0 max_cyc=0
+OSOP name=i2c_wait n=444 min_cyc=1680 avg_cyc=2399 max_cyc=55058
+TASKS END

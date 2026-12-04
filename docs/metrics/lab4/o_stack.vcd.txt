@@ -1,0 +1,15 @@
+# firmware/build/o_stack.vcd тривалість 2.83 с, величини в мкс
+IMU_PERIOD n=156 min=9743.0 avg=14054.0 max=642179.8
+IMU_TASK n=157 min=1994.0 avg=2117.2 max=3141.9
+IMU_JITTER nominal=10006 over_1ms=1 over_10ms=1
+LONG_SD n=0
+LONG_OLED n=8 min=22551.7 avg=23413.6 max=25496.5
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=1 min=4318.8 avg=4318.8 max=4318.8
+PWM_PAN_PERIOD n=141 min=12891.0 avg=19949.6 max=20000.8
+PWM_PAN_WIDTH 1000:n=6,min=1000.0,max=1000.0 1500:n=130,min=1500.0,max=1500.8 2000:n=6,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=1 near_100ms=0 near_500ms=1

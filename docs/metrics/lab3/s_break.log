@@ -1,0 +1,178 @@
+
+Motion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=2734324
+SELFTEST BEGIN
+ST clock PASS sysclk_hz=48000000
+ST i2c_nack PASS addr=0x3D expect=NACK got=NACK
+ST mpu6050 PASS who=0x68 acc_mg=0,0,1000 norm_mg=1000 temp_c=24.01 gyro_raw=0,0,0 st=OK
+ST ssd1306 PASS addr=0x3C init_bytes=25 pages=8 st=OK
+ST sdcard PASS v2=1 hc=1 ocr=0xC0FF8000 lba=1000 match=512/512 st=OK
+ST servo PASS pan_us=1000,2000 tilt_us=1500
+ST pot PASS raw=1201 mv=967 deadzone_deg=3
+ST button PASS level=released
+SELFTEST END fail=0 pass=8
+REC scan blocks=0 samples=0 stop=magic
+OK mode=REC
+OK period imu=10
+OK reset
+T t_ms=1565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=0
+T t_ms=2565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=27
+T t_ms=3565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=21
+STATS fw=2734324 t_ms=4162 mode=REC
+STAT name=imu n=293 min_us=1877 avg_us=1898 max_us=1953
+STAT name=pot n=59 min_us=69 avg_us=89 max_us=108
+STAT name=rec_play n=147 min_us=39 avg_us=513 max_us=66953
+STAT name=oled n=29 min_us=354 avg_us=1702 max_us=13218
+STAT name=telemetry n=3 min_us=8084 avg_us=8177 max_us=8226
+STAT name=cmd n=1 min_us=1409 avg_us=1409 max_us=1409
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=17130 min_us=115 avg_us=158 max_us=67512
+OP name=sd_write_block n=1 min_us=56543 avg_us=56543 max_us=56543
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=3 min_us=12639 avg_us=12639 max_us=12639
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=1 min_us=118 avg_us=118 max_us=118
+JIT name=imu period_us=10000 n=293 min_us=-7052 max_us=67017 missed=6 hist=256,28,0,7,0,1
+JIT name=rec_play period_us=20000 n=147 min_us=-9638 max_us=49595 missed=2 hist=141,3,0,1,1,0
+JIT name=oled period_us=100000 n=29 min_us=-44475 max_us=44429 missed=0 hist=24,2,0,0,2,0
+JIT name=telemetry period_us=1000000 n=3 min_us=-55 max_us=69 missed=0 hist=2,0,0,0,0,0
+LOAD last=27 min=21 max=27
+RX bytes=6 dropped=0 ore=0 cmds=1
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=880 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDOK period imu=8
+OK reset
+T t_ms=4564 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=27
+T t_ms=5564 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=34
+T t_ms=6564 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=26
+STATS fw=2734324 t_ms=7295 mode=REC
+STAT name=imu n=363 min_us=1880 avg_us=1899 max_us=1960
+STAT name=pot n=59 min_us=69 avg_us=92 max_us=114
+STAT name=rec_play n=147 min_us=37 avg_us=521 max_us=66971
+STAT name=oled n=30 min_us=356 avg_us=1659 max_us=13236
+STAT name=telemetry n=3 min_us=8205 avg_us=8216 max_us=8223
+STAT name=cmd n=1 min_us=1409 avg_us=1409 max_us=1409
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=16105 min_us=113 avg_us=169 max_us=82279
+OP name=sd_write_block n=1 min_us=56543 avg_us=56543 max_us=56543
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=3 min_us=12634 avg_us=12636 max_us=12641
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=1 min_us=21 avg_us=21 max_us=21
+JIT name=imu period_us=8000 n=363 min_us=-4084 max_us=74295 missed=11 hist=312,38,9,2,0,1
+JIT name=rec_play period_us=20000 n=147 min_us=-3721 max_us=62475 missed=3 hist=0,1,144,0,0,1
+JIT name=oled period_us=100000 n=30 min_us=-6214 max_us=6239 missed=0 hist=22,5,0,2,0,0
+JIT name=telemetry period_us=1000000 n=3 min_us=-8 max_us=70 missed=0 hist=2,0,0,0,0,0
+LOAD last=31 min=26 max=34
+RX bytes=6 dropped=0 ore=0 cmds=1
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=1072 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDOK period imu=6
+OK reset
+T t_ms=7564 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=31
+T t_ms=8566 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=38
+T t_ms=9564 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=34
+STATS fw=2734324 t_ms=10427 mode=REC
+STAT name=imu n=485 min_us=1877 avg_us=1899 max_us=1960
+STAT name=pot n=60 min_us=69 avg_us=94 max_us=106
+STAT name=rec_play n=148 min_us=39 avg_us=514 max_us=66935
+STAT name=oled n=30 min_us=357 avg_us=1669 max_us=13343
+STAT name=telemetry n=3 min_us=8206 avg_us=8225 max_us=8238
+STAT name=cmd n=1 min_us=1413 avg_us=1413 max_us=1413
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=14360 min_us=115 avg_us=192 max_us=67055
+OP name=sd_write_block n=1 min_us=56543 avg_us=56543 max_us=56543
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=3 min_us=12634 avg_us=12676 max_us=12754
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=1 min_us=122 avg_us=122 max_us=122
+JIT name=imu period_us=6000 n=485 min_us=-3952 max_us=65638 missed=14 hist=409,58,11,5,0,1
+JIT name=rec_play period_us=20000 n=148 min_us=-7814 max_us=49146 missed=2 hist=44,5,96,1,1,0
+JIT name=oled period_us=100000 n=30 min_us=-1671 max_us=1777 missed=0 hist=7,3,19,0,0,0
+JIT name=telemetry period_us=1000000 n=3 min_us=-1614 max_us=1604 missed=0 hist=0,0,2,0,0,0
+LOAD last=39 min=34 max=39
+RX bytes=6 dropped=0 ore=0 cmds=1
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=1072 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDOK period imu=4
+T t_ms=10567 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=39
+OK reset
+T t_ms=11565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=43
+T t_ms=12565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=53
+STATS fw=2734324 t_ms=13561 mode=REC
+STAT name=imu n=722 min_us=1883 avg_us=1893 max_us=1982
+STAT name=pot n=59 min_us=69 avg_us=97 max_us=106
+STAT name=rec_play n=146 min_us=38 avg_us=516 max_us=66956
+STAT name=oled n=29 min_us=356 avg_us=1716 max_us=13268
+STAT name=telemetry n=2 min_us=8309 avg_us=8319 max_us=8329
+STAT name=cmd n=1 min_us=1415 avg_us=1415 max_us=1415
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=11011 min_us=116 avg_us=254 max_us=80390
+OP name=sd_write_block n=1 min_us=56542 avg_us=56542 max_us=56542
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=3 min_us=12634 avg_us=12637 max_us=12643
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=1 min_us=831 avg_us=831 max_us=831
+JIT name=imu period_us=4000 n=722 min_us=-1979 max_us=79499 missed=27 hist=602,104,10,4,0,1
+JIT name=rec_play period_us=20000 n=146 min_us=-2461 max_us=62501 missed=3 hist=132,11,1,0,0,1
+JIT name=oled period_us=100000 n=29 min_us=-24072 max_us=24070 missed=0 hist=25,1,0,0,2,0
+JIT name=telemetry period_us=1000000 n=2 min_us=47 max_us=47 missed=0 hist=1,0,0,0,0,0
+LOAD last=49 min=43 max=53
+RX bytes=6 dropped=0 ore=0 cmds=1
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=1088 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDT t_ms=13696 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=49
+OK period imu=3
+OK reset
+T t_ms=14579 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=55
+T t_ms=15578 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=67
+T t_ms=16623 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=64
+STATS fw=2734324 t_ms=16696 mode=REC
+STAT name=imu n=933 min_us=1870 avg_us=1893 max_us=2006
+STAT name=pot n=58 min_us=69 avg_us=96 max_us=114
+STAT name=rec_play n=144 min_us=39 avg_us=995 max_us=66993
+STAT name=oled n=30 min_us=373 avg_us=1687 max_us=13296
+STAT name=telemetry n=3 min_us=8307 avg_us=8332 max_us=8355
+STAT name=cmd n=1 min_us=1415 avg_us=1415 max_us=1415
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=7434 min_us=116 avg_us=385 max_us=90715
+OP name=sd_write_block n=2 min_us=56540 avg_us=56541 max_us=56542
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=3 min_us=12637 avg_us=12647 max_us=12665
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=1 min_us=1268 avg_us=1268 max_us=1268
+JIT name=imu period_us=3000 n=933 min_us=-994 max_us=87731 missed=63 hist=882,46,0,0,2,2
+JIT name=rec_play period_us=20000 n=144 min_us=-11416 max_us=70963 missed=5 hist=0,63,73,5,1,1
+JIT name=oled period_us=100000 n=30 min_us=-43916 max_us=44978 missed=0 hist=0,11,15,1,2,0
+JIT name=telemetry period_us=1000000 n=3 min_us=-1076 max_us=45036 missed=0 hist=0,0,1,0,1,0
+LOAD last=64 min=64 max=67
+RX bytes=6 dropped=0 ore=0 cmds=1
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=1088 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDOK period imu=2
+OK reset
+T t_ms=17565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=71
+T t_ms=18566 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=93
+T t_ms=19565 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=93
+STATS fw=2734324 t_ms=19830 mode=REC
+STAT name=imu n=1396 min_us=1876 avg_us=1892 max_us=2017
+STAT name=pot n=60 min_us=69 avg_us=96 max_us=106
+STAT name=rec_play n=148 min_us=39 avg_us=517 max_us=66968
+STAT name=oled n=30 min_us=371 avg_us=1687 max_us=13263
+STAT name=telemetry n=3 min_us=8319 avg_us=8334 max_us=8343
+STAT name=cmd n=1 min_us=1413 avg_us=1413 max_us=1413
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=1396 min_us=2004 avg_us=2128 max_us=69446
+OP name=sd_write_block n=1 min_us=56543 avg_us=56543 max_us=56543
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=3 min_us=12639 avg_us=12639 max_us=12639
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=1 min_us=510 avg_us=510 max_us=510
+JIT name=imu period_us=2000 n=1396 min_us=11 max_us=67462 missed=101 hist=1328,60,0,6,0,1
+JIT name=rec_play period_us=20000 n=148 min_us=-9765 max_us=49697 missed=2 hist=0,109,36,1,1,0
+JIT name=oled period_us=100000 n=30 min_us=-23658 max_us=24464 missed=0 hist=0,21,6,0,2,0
+JIT name=telemetry period_us=1000000 n=3 min_us=-978 max_us=910 missed=0 hist=0,2,0,0,0,0
+LOAD last=93 min=93 max=93
+RX bytes=6 dropped=0 ore=0 cmds=1
+BTN edges=0 ok=0 ignored=0
+MEM stack_used=1088 stack_size=2048 heap_arena=0 heap_used=0
+STATS ENDOK period imu=10

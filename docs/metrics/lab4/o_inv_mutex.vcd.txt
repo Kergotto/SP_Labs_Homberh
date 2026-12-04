@@ -1,0 +1,15 @@
+# firmware/build/o_inv_mutex.vcd тривалість 4.99 с, величини в мкс
+IMU_PERIOD n=425 min=9742.5 avg=10242.2 max=32069.6
+IMU_TASK n=426 min=1994.0 avg=2381.6 max=31414.7
+IMU_JITTER nominal=10000 over_1ms=5 over_10ms=5
+LONG_SD n=0
+LONG_OLED n=4 min=22551.7 avg=23413.5 max=25496.0
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=0
+PWM_PAN_PERIOD n=249 min=20000.0 avg=20000.0 max=20000.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=244,min=1500.0,max=1500.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=5 near_100ms=0 near_500ms=0

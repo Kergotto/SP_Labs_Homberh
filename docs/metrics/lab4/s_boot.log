@@ -1,0 +1,74 @@
+
+Motion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=e1c29a9 | FreeRTOS V11.1.0 tick=1000
+SELFTEST BEGIN
+ST clock PASS sysclk_hz=48000000
+ST i2c_nack FAIL addr=0x3D expect=NACK got=TIMEOUT
+ST mpu6050 FAIL who=0x00 acc_mg=0,0,0 norm_mg=0 temp_c=36.53 gyro_raw=0,0,0 st=TIMEOUT
+ST ssd1306 FAIL addr=0x3C init_bytes=25 pages=8 st=TIMEOUT
+ST sdcard PASS v2=1 hc=1 ocr=0xC0FF8000 lba=1000 match=512/512 st=OK
+ST servo PASS pan_us=1000,2000 tilt_us=1500
+ST pot PASS raw=1201 mv=967 deadzone_deg=3
+ST button PASS level=released
+SELFTEST END fail=3 pass=5
+REC scan blocks=0 samples=0 stop=magic
+T t_ms=1400 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=0
+STATUS mode=LIVE pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1500 tilt_us=1500
+T t_ms=2403 mode=LIVE pitch=0 roll=1 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=60
+T t_ms=3395 mode=LIVE pitch=0 roll=26 dz=3 pan_us=1633 tilt_us=1500 imu=OK load=27
+STATUS mode=LIVE pitch=0 roll=29 dz=3 imu=OK fails=0 sd=OK rec_s=0 pan_us=1650 tilt_us=1500
+T t_ms=4403 mode=LIVE pitch=0 roll=29 dz=3 pan_us=1650 tilt_us=1500 imu=OK load=27
+STATS fw=e1c29a9 t_ms=4491 mode=LIVE
+STAT name=imu n=401 min_us=2072 avg_us=3035 max_us=11049
+STAT name=pot n=82 min_us=51 avg_us=68 max_us=88
+STAT name=rec_play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=oled n=41 min_us=20 avg_us=36 max_us=57
+STAT name=telemetry n=4 min_us=10397 avg_us=10650 max_us=10787
+STAT name=cmd n=2 min_us=12553 avg_us=12664 max_us=12776
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+OP name=sd_write_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=sd_read_block n=0 min_us=0 avg_us=0 max_us=0
+OP name=oled_page n=0 min_us=0 avg_us=0 max_us=0
+LAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+LAT name=cmd_latency n=3 min_us=287 avg_us=376 max_us=467
+JIT name=imu period_us=10000 n=410 min_us=-20 max_us=2226 missed=0 hist=368,0,41,0,0,0
+JIT name=rec_play period_us=20000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0,0
+JIT name=oled period_us=100000 n=41 min_us=-15926 max_us=8009 missed=0 hist=29,1,7,3,0,0
+JIT name=telemetry period_us=1000000 n=4 min_us=-7888 max_us=8271 missed=0 hist=0,0,1,2,0,0
+LOAD last=28 min=27 max=60
+RX bytes=22 dropped=0 ore=0 cmds=3
+BTN edges=0 ok=0 ignored=0
+REC lost=0 under=0
+MEM stack_used=728 stack_size=1536 heap_arena=0 heap_used=0
+STATS ENDEVT t_us=1494 name=boot arg=0
+EVT t_us=14813 name=st_item arg=0
+EVT t_us=29974 name=st_item arg=1
+EVT t_us=49746 name=st_item arg=2
+EVT t_us=71813 name=st_item arg=3
+EVT t_us=200472 name=st_item arg=4
+EVT t_us=324494 name=st_item arg=5
+EVT t_us=328889 name=st_item arg=6
+EVT t_us=331761 name=st_item arg=7
+EVT t_us=334375 name=selftest arg=0
+EVT t_us=393282 name=loop arg=0
+EVT t_us=440095 name=imu_fail arg=2
+EVT t_us=899067 name=imu_ok arg=41
+EVT t_us=899122 name=imu_first arg=0
+EVT t_us=2391102 name=cmd arg=1
+EVT t_us=4391236 name=cmd arg=2
+EVT t_us=4490996 name=cmd arg=3
+EVT t_us=4661284 name=cmd arg=4
+EVT END n=18
+TASKS run_us=4350669 lock=mutex
+TASK name=btn prio=6 stack_words=96 free_min_words=66 run_us=18993 cpu=0
+TASK name=imu prio=5 stack_words=128 free_min_words=55 run_us=1348734 cpu=31
+TASK name=rec prio=4 stack_words=96 free_min_words=67 run_us=26913 cpu=0
+TASK name=cmd prio=3 stack_words=224 free_min_words=54 run_us=239725 cpu=5
+TASK name=sd prio=2 stack_words=136 free_min_words=107 run_us=126 cpu=0
+TASK name=ui prio=1 stack_words=208 free_min_words=50 run_us=119847 cpu=2
+TASK name=IDLE prio=0 stack_words=64 free_min_words=43 run_us=2625034 cpu=60
+HEAP free=456 min_ever_free=456 total=5632 malloc_failed=0
+OSOP name=os_tick n=4431 min_cyc=1016 avg_cyc=1301 max_cyc=3540
+OSOP name=ctx_switch n=0 min_cyc=0 avg_cyc=0 max_cyc=0
+OSOP name=i2c_wait n=831 min_cyc=1692 avg_cyc=1692 max_cyc=1692
+TASKS END

@@ -1,0 +1,15 @@
+# firmware/build/s_flood.vcd тривалість 7.22 с, величини в мкс
+IMU_PERIOD n=658 min=8959.8 avg=9999.8 max=11138.1
+IMU_TASK n=659 min=1994.0 avg=2051.3 max=3141.9
+IMU_JITTER nominal=9984 over_1ms=15 over_10ms=0
+LONG_SD n=0
+LONG_OLED n=4 min=22551.7 avg=23413.5 max=25496.0
+BTN_LATENCY n=0
+BTN_LATENCY_DURING_LONG n=0
+BTN presses=0 reacted=0 during_sd=0 during_oled=0
+REACT_HANDLER n=0
+PWM_PAN_PERIOD n=360 min=20000.0 avg=20000.0 max=20000.8
+PWM_PAN_WIDTH 1000:n=3,min=1000.0,max=1000.0 1500:n=355,min=1500.0,max=1500.8 2000:n=3,min=2000.0,max=2000.0
+FR05_LATENCY n=0
+FR05 markers=0 no_change=0 over_50ms=0
+LED half_periods=9 near_100ms=0 near_500ms=0

@@ -1,0 +1,293 @@
+
+Motion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=e1c29a9 | FreeRTOS V11.1.0 tick=1000
+SELFTEST BEGIN
+ST clock PASS sysclk_hz=48000000
+ST i2c_nack PASS addr=0x3D expect=NACK got=NACK
+ST mpu6050 PASS who=0x68 acc_mg=0,0,1000 norm_mg=1000 temp_c=24.01 gyro_raw=0,0,0 st=OK
+ST ssd1306 PASS addr=0x3C init_bytes=25 pages=8 st=OK
+ST sdcard PASS v2=1 hc=1 ocr=0xC0FF8000 lba=1000 match=512/512 st=OK
+ST servo PASS pan_us=1000,2000 tilt_us=1500
+ST pot PASS raw=1201 mv=967 deadzone_deg=3
+ST button PASS level=released
+SELFTEST END fail=0 pass=8
+REC scan blocks=0 samples=0 stop=magic
+OK reset
+T t_ms=1642 mode=LIVE pitch=0 roll=25 dz=3 pan_us=1644 tilt_us=1500 imu=OK load=0
+T t_ms=2645 mode=REC pitch=0 roll=3 dz=3 pan_us=1527 tilt_us=1500 imu=OK load=42
+T t_ms=3650 mode=REC pitch=0 roll=0 dz=3 pan_us=1511 tilt_us=1500 imu=OK load=49
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=1 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+T t_ms=4790 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1511 tilt_us=1500 imu=OK load=34
+T t_ms=5622 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1511 tilt_us=1500 imu=OK load=45
+T t_ms=6624 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1511 tilt_us=1500 imu=OK load=26
+ERR unknown
+T t_ms=7643 mode=LIVE pitch=0 roll=-36 dz=3 pan_us=1289 tilt_us=1500 imu=OK load=26
+T t_ms=8642 mode=REC pitch=0 roll=-5 dz=3 pan_us=1473 tilt_us=1500 imu=OK load=38
+T t_ms=9622 mode=REC pitch=0 roll=-1 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=50
+T t_ms=10615 mode=REC pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=34
+ERR unknown
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+ERR unknown
+T t_ms=11622 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=44
+T t_ms=12624 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=26
+ERR unknown
+T t_ms=13645 mode=LIVE pitch=0 roll=42 dz=3 pan_us=1722 tilt_us=1500 imu=OK load=26
+T t_ms=14698 mode=REC pitch=0 roll=7 dz=3 pan_us=1538 tilt_us=1500 imu=OK load=38
+T t_ms=15620 mode=REC pitch=0 roll=1 dz=3 pan_us=1505 tilt_us=1500 imu=OK load=48
+T t_ms=16623 mode=REC pitch=0 roll=0 dz=3 pan_us=1505 tilt_us=1500 imu=OK load=36
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1505 tilt_us=1500
+T t_ms=17623 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1505 tilt_us=1500 imu=OK load=31
+T t_ms=18615 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1505 tilt_us=1500 imu=OK load=41
+T t_ms=19620 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1505 tilt_us=1500 imu=OK load=26
+ERR unknown
+T t_ms=20691 mode=REC pitch=0 roll=-11 dz=3 pan_us=1439 tilt_us=1500 imu=OK load=30
+T t_ms=21620 mode=REC pitch=0 roll=-2 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=49
+T t_ms=22621 mode=REC pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=42
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1489 tilt_us=1500
+T t_ms=23624 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=30
+T t_ms=24618 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=44
+T t_ms=25621 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=26
+ERR unknown
+T t_ms=26650 mode=LIVE pitch=0 roll=11 dz=3 pan_us=1566 tilt_us=1500 imu=OK load=30
+T t_ms=27624 mode=REC pitch=0 roll=2 dz=3 pan_us=1516 tilt_us=1500 imu=OK load=45
+T t_ms=28624 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=43
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATS fw=e1c29a9 t_ms=29489 mode=PLAY
+STAT name=imu n=2858 min_us=1807 avg_us=2181 max_us=5558
+STAT name=pot n=563 min_us=51 avg_us=68 max_us=103
+STAT name=rec_play n=1169 min_us=30 avg_us=186 max_us=19262
+STAT name=oled n=284 min_us=309 avg_us=11344 max_us=77469
+STAT name=telemetry n=28 min_us=10521 avg_us=11176 max_us=13419
+STAT name=cmd n=46 min_us=1542 avg_us=11986 max_us=35590
+STAT name=button n=14 min_us=231 avg_us=715 max_us=1582
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+OP name=sd_write_block n=9 min_us=1844 avg_us=20887 max_us=168180
+OP name=sd_read_block n=4 min_us=1880 avg_us=1960 max_us=2190
+OP name=oled_page n=127 min_us=22365 avg_us=24335 max_us=43668
+LAT name=btn_latency n=14 min_us=465 avg_us=1296 max_us=2028
+LAT name=cmd_latency n=46 min_us=1179 avg_us=57578 max_us=138144
+JIT name=imu period_us=10000 n=2869 min_us=-914 max_us=1000 missed=0 hist=2711,157,0,0,0,0
+JIT name=rec_play period_us=20000 n=1174 min_us=-3069 max_us=1290 missed=0 hist=951,201,8,0,0,0
+JIT name=oled period_us=100000 n=284 min_us=-47684 max_us=101543 missed=2 hist=158,2,80,35,4,4
+JIT name=telemetry period_us=1000000 n=28 min_us=-167418 max_us=139806 missed=0 hist=2,0,10,6,3,6
+LOAD last=31 min=26 max=50
+RX bytes=1049 dropped=681 ore=0 cmds=46
+BTN edges=1155 ok=14 ignored=0
+REC lost=0 under=0
+MEM stack_used=728 stack_size=1536 heap_arena=0 heap_used=0
+STATS END
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=TIMEOUT rec_s=2 pan_us=1500 tilt_us=1500
+ERR unknown
+T t_ms=29824 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=31
+T t_ms=30618 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=57
+T t_ms=31620 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=26
+ERR unknown
+T t_ms=32644 mode=LIVE pitch=0 roll=-27 dz=3 pan_us=1339 tilt_us=1500 imu=OK load=26
+T t_ms=33649 mode=REC pitch=0 roll=-4 dz=3 pan_us=1473 tilt_us=1500 imu=OK load=43
+T t_ms=34649 mode=REC pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=47
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=RESP rec_s=2 pan_us=1489 tilt_us=1500
+T t_ms=35932 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=32
+T t_ms=36624 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=54
+T t_ms=37618 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=26
+ERR unknown
+T t_ms=38649 mode=LIVE pitch=0 roll=35 dz=3 pan_us=1700 tilt_us=1500 imu=OK load=26
+T t_ms=39649 mode=REC pitch=0 roll=5 dz=3 pan_us=1533 tilt_us=1500 imu=OK load=41
+T t_ms=40620 mode=REC pitch=0 roll=1 dz=3 pan_us=1516 tilt_us=1500 imu=OK load=47
+T t_ms=41623 mode=REC pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=34
+ERR unknown
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+ERR unknown
+ERR unknown
+T t_ms=42623 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1522 tilt_us=1500 imu=OK load=52
+T t_ms=43622 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=30
+T t_ms=44621 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=28
+ERR unknown
+T t_ms=45644 mode=LIVE pitch=0 roll=-11 dz=3 pan_us=1439 tilt_us=1500 imu=OK load=44
+T t_ms=46623 mode=REC pitch=0 roll=-2 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=47
+T t_ms=47623 mode=REC pitch=0 roll=0 dz=3 pan_us=1489 tilt_us=1500 imu=OK load=32
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1489 tilt_us=1500
+T t_ms=48954 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1473 tilt_us=1500 imu=OK load=32
+T t_ms=49622 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1495 tilt_us=1500 imu=OK load=54
+T t_ms=50621 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=30
+ERR unknown
+T t_ms=51643 mode=LIVE pitch=0 roll=29 dz=3 pan_us=1661 tilt_us=1500 imu=OK load=28
+T t_ms=52643 mode=REC pitch=0 roll=4 dz=3 pan_us=1527 tilt_us=1500 imu=OK load=44
+T t_ms=53620 mode=REC pitch=0 roll=1 dz=3 pan_us=1511 tilt_us=1500 imu=OK load=47
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+ERR unknown
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1511 tilt_us=1500
+ERR unknown
+T t_ms=55011 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1561 tilt_us=1500 imu=OK load=32
+T t_ms=55621 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1516 tilt_us=1500 imu=OK load=64
+T t_ms=56620 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=30
+ERR unknown
+T t_ms=57620 mode=LIVE pitch=0 roll=-35 dz=3 pan_us=1300 tilt_us=1500 imu=OK load=28
+T t_ms=58649 mode=REC pitch=0 roll=-5 dz=3 pan_us=1467 tilt_us=1500 imu=OK load=42
+T t_ms=59620 mode=REC pitch=0 roll=-1 dz=3 pan_us=1484 tilt_us=1500 imu=OK load=44
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=1 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+ERR unknown
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+STATUS mode=PLAY pitch=0 roll=0 dz=3 imu=OK fails=0 sd=OK rec_s=2 pan_us=1500 tilt_us=1500
+T t_ms=60841 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=31
+T t_ms=61620 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=49
+T t_ms=62622 mode=PLAY pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=26
+T t_ms=63624 mode=LIVE pitch=0 roll=0 dz=3 pan_us=1500 tilt_us=1500 imu=OK load=26
+ERR unknown
+STATS fw=e1c29a9 t_ms=63854 mode=LIVE
+STAT name=imu n=6295 min_us=1807 avg_us=2171 max_us=5558
+STAT name=pot n=1211 min_us=51 avg_us=68 max_us=143
+STAT name=rec_play n=2599 min_us=30 avg_us=196 max_us=19987
+STAT name=oled n=613 min_us=309 avg_us=12583 max_us=308283
+STAT name=telemetry n=63 min_us=10514 avg_us=10974 max_us=13419
+STAT name=cmd n=109 min_us=1396 avg_us=12180 max_us=184790
+STAT name=button n=30 min_us=231 avg_us=688 max_us=1793
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+OP name=sd_write_block n=20 min_us=1043 avg_us=59857 max_us=191209
+OP name=sd_read_block n=13 min_us=1880 avg_us=41852 max_us=77270
+OP name=oled_page n=270 min_us=22337 avg_us=27506 max_us=283148
+LAT name=btn_latency n=30 min_us=270 avg_us=1145 max_us=2065
+LAT name=cmd_latency n=109 min_us=176 avg_us=65216 max_us=313877
+JIT name=imu period_us=10000 n=6305 min_us=-1239 max_us=1239 missed=0 hist=5883,419,2,0,0,0
+JIT name=rec_play period_us=20000 n=2599 min_us=-3069 max_us=1450 missed=0 hist=2249,310,10,0,0,0
+JIT name=oled period_us=100000 n=613 min_us=-47684 max_us=257874 missed=17 hist=349,3,171,65,10,14
+JIT name=telemetry period_us=1000000 n=63 min_us=-390049 max_us=391323 missed=0 hist=8,2,17,7,12,16
+LOAD last=26 min=26 max=64
+RX bytes=2102 dropped=1354 ore=0 cmds=109
+BTN edges=2595 ok=30 ignored=0
+REC lost=0 under=0
+MEM stack_used=728 stack_size=1536 heap_arena=0 heap_used=0
+STATS ENDEVT t_us=52032583 name=mode arg=1
+EVT t_us=54534654 name=sd_w arg=0
+EVT t_us=54566186 name=btn arg=26
+EVT t_us=54566373 name=mode arg=2
+EVT t_us=54570868 name=cmd arg=88
+EVT t_us=54584087 name=cmd arg=89
+EVT t_us=54588520 name=cmd arg=90
+EVT t_us=54590345 name=cmd arg=91
+EVT t_us=54602478 name=cmd arg=92
+EVT t_us=54614330 name=cmd arg=93
+EVT t_us=54628890 name=cmd arg=94
+EVT t_us=54640766 name=cmd arg=95
+EVT t_us=54652909 name=cmd arg=96
+EVT t_us=54703380 name=sd_w_done arg=0
+EVT t_us=54734629 name=sd_w arg=1
+EVT t_us=54812347 name=sd_w_done arg=0
+EVT t_us=54821373 name=sd_r arg=0
+EVT t_us=54898347 name=sd_r_done arg=0
+EVT t_us=54914979 name=sd_r arg=1
+EVT t_us=54991750 name=sd_r_done arg=0
+EVT t_us=57204814 name=btn arg=27
+EVT t_us=57204896 name=mode arg=0
+EVT t_us=57353685 name=cmd arg=97
+EVT t_us=58106846 name=btn arg=28
+EVT t_us=58106929 name=mode arg=1
+EVT t_us=60614127 name=sd_w arg=0
+EVT t_us=60659422 name=btn arg=29
+EVT t_us=60659671 name=mode arg=2
+EVT t_us=60662862 name=cmd arg=98
+EVT t_us=60675716 name=cmd arg=99
+EVT t_us=60679779 name=cmd arg=100
+EVT t_us=60691801 name=cmd arg=101
+EVT t_us=60693616 name=cmd arg=102
+EVT t_us=60705678 name=cmd arg=103
+EVT t_us=60720160 name=cmd arg=104
+EVT t_us=60732229 name=cmd arg=105
+EVT t_us=60744337 name=cmd arg=106
+EVT t_us=60758534 name=cmd arg=107
+EVT t_us=60771065 name=sd_w_done arg=2
+EVT t_us=60794922 name=sd_w arg=1
+EVT t_us=60799231 name=sd_w_done arg=2
+EVT t_us=60801374 name=sd_r arg=0
+EVT t_us=60803349 name=sd_r_done arg=2
+EVT t_us=63307066 name=btn arg=30
+EVT t_us=63307141 name=mode arg=0
+EVT t_us=63753782 name=cmd arg=108
+EVT t_us=63854246 name=cmd arg=109
+EVT t_us=64042303 name=cmd arg=110
+EVT END n=249
+TASKS run_us=63656894 lock=mutex
+TASK name=btn prio=6 stack_words=96 free_min_words=56 run_us=329220 cpu=0
+TASK name=imu prio=5 stack_words=128 free_min_words=46 run_us=14448053 cpu=22
+TASK name=rec prio=4 stack_words=96 free_min_words=42 run_us=853632 cpu=1
+TASK name=cmd prio=3 stack_words=224 free_min_words=45 run_us=1346078 cpu=2
+TASK name=sd prio=2 stack_words=136 free_min_words=49 run_us=927719 cpu=1
+TASK name=ui prio=1 stack_words=208 free_min_words=41 run_us=6830567 cpu=10
+TASK name=IDLE prio=0 stack_words=64 free_min_words=43 run_us=38956830 cpu=61
+HEAP free=456 min_ever_free=456 total=5632 malloc_failed=0
+OSOP name=os_tick n=63149 min_cyc=822 avg_cyc=1309 max_cyc=32088
+OSOP name=ctx_switch n=0 min_cyc=0 avg_cyc=0 max_cyc=0
+OSOP name=i2c_wait n=12692 min_cyc=1620 avg_cyc=3633 max_cyc=168286
+TASKS END

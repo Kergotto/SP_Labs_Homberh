@@ -296,10 +296,21 @@ def heap_boot():
     return s
 
 
+# 6.5: 100 × xTaskNotifyGive із cmd (3) у btn (6) – від виклику до першої інструкції btn
+def bench():
+    s = S("o_bench")
+    for _ in range(3):
+        s.ser("bench\n")
+        s.until("ctx_switch")
+        s.wait(100)
+    s.tasks()
+    return s
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, fr, rec60, boot,
               lambda: worst(3, "s3_100hz"), lambda: inv("sem"), lambda: inv("mutex"), lambda: stack("o_stack"),
-              lambda: stack("o_stack_nochk"), starve, heap, heap_boot):
+              lambda: stack("o_stack_nochk"), starve, heap, heap_boot, bench):
         sc = f()
         print(f"{sc.name}: {sc.save() / 1000:.1f} s")

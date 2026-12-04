@@ -1,0 +1,17 @@
+name: o_bench
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [98, 101, 110, 99, 104, 10]
+  - wait-serial: 'ctx_switch'
+  - delay: 100ms
+  - write-serial: [98, 101, 110, 99, 104, 10]
+  - wait-serial: 'ctx_switch'
+  - delay: 100ms
+  - write-serial: [98, 101, 110, 99, 104, 10]
+  - wait-serial: 'ctx_switch'
+  - delay: 100ms
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
