@@ -66,42 +66,63 @@ uint32_t os_us(void)
   return hw ? hw->micros() - us0 : 0;
 }
 
-/* Wokwi (C031) не маскує SysTick і PendSV через PRIMASK, тож критична секція ядра ще й вимикає
-   переривання в NVIC, а тік ядра і PendSV усередині відкладаються до виходу. На МК їх блокує PRIMASK.
+/* Wokwi (C031) не маскує SysTick і PendSV через PRIMASK, і тік витісняє навіть ISR. Тому кожен вхід у ядро
+   (критична секція задачі, ISR з викликом FromISR, тік, перемикання контексту) ще й вимикає переривання в NVIC,
+   а тік ядра і PendSV усередині відкладаються до виходу. На МК усе це вже робить PRIMASK.
    uwTick росте завжди, інакше cycles() відставав би на період і мітки ISR ішли б назад */
 void __real_vPortEnterCritical(void);
 void __real_vPortExitCritical(void);
+void __real_vTaskSwitchContext(void);
 void xPortPendSVHandler(void);
 volatile uint32_t os_crit, os_sv_defer;
 static uint32_t crit_irq;
 static volatile uint8_t tick_owed;
 
+static uint32_t k_lock(void)
+{
+  uint32_t m = NVIC->ISER[0];
+  NVIC->ICER[0] = m;
+  os_crit++;
+  return m;
+}
+
+static void k_unlock(uint32_t m)
+{
+  if (os_crit == 1)
+    while (tick_owed) {
+      tick_owed--;
+      xPortSysTickHandler();
+    }
+  if (--os_crit == 0) {
+    NVIC->ISER[0] = m;
+    if (os_sv_defer) {
+      os_sv_defer = 0;
+      SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;
+    }
+  }
+}
+
 void __wrap_vPortEnterCritical(void)
 {
-  if (os_crit++ == 0) {
-    crit_irq = NVIC->ISER[0];
-    NVIC->ICER[0] = crit_irq;
-  }
+  uint32_t m = k_lock();
+  if (os_crit == 1)
+    crit_irq = m;
   __real_vPortEnterCritical();
 }
 
 void __wrap_vPortExitCritical(void)
 {
-  if (os_crit == 1) {
-    while (tick_owed) {
-      tick_owed--;
-      xPortSysTickHandler();
-    }
-    os_crit = 0;
-    NVIC->ISER[0] = crit_irq;
-    if (os_sv_defer) {
-      os_sv_defer = 0;
-      SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;
-    }
-  } else {
-    os_crit--;
-  }
+  k_unlock(crit_irq);
   __real_vPortExitCritical();
+}
+
+/* усередині PendSV без повтору тіку: борг віддасть наступний тік */
+void __wrap_vTaskSwitchContext(void)
+{
+  uint32_t m = k_lock();
+  __real_vTaskSwitchContext();
+  os_crit--;
+  NVIC->ISER[0] = m;
 }
 
 __attribute__((naked)) void PendSV_Handler(void)
@@ -139,8 +160,13 @@ void SysTick_Handler(void)
     tick_owed++;
     return;
   }
+  uint32_t m = k_lock();
   xPortSysTickHandler();
-  perf_add(&op_tick, v0 - SysTick->VAL);
+  k_unlock(m);
+  /* вибірка, що перетнула перезавантаження SysTick, не враховується */
+  uint32_t v1 = SysTick->VAL;
+  if (v1 < v0)
+    perf_add(&op_tick, v0 - v1);
 }
 
 static SemaphoreHandle_t bus_take(void)
@@ -153,20 +179,18 @@ static SemaphoreHandle_t bus_take(void)
   return l;
 }
 
-static status_t i2c_w(void *ctx, uint8_t addr, const uint8_t *d, uint16_t n)
+static status_t i2c_r(void *ctx, uint8_t addr, uint8_t *d, uint16_t n)
 {
   SemaphoreHandle_t l = bus_take();
-  status_t s = hw->i2c.write(ctx, addr, d, n);
+  status_t s = n & 0x8000u ? hw->i2c.write(ctx, addr, d, n & 0x7FFFu) : hw->i2c.read(ctx, addr, d, n);
   xSemaphoreGive(l);
   return s;
 }
 
-static status_t i2c_r(void *ctx, uint8_t addr, uint8_t *d, uint16_t n)
+/* старший біт довжини – запис */
+static status_t i2c_w(void *ctx, uint8_t addr, const uint8_t *d, uint16_t n)
 {
-  SemaphoreHandle_t l = bus_take();
-  status_t s = hw->i2c.read(ctx, addr, d, n);
-  xSemaphoreGive(l);
-  return s;
+  return i2c_r(ctx, addr, (uint8_t *)d, n | 0x8000u);
 }
 
 static void tx(const char *s, uint32_t n)
@@ -180,7 +204,9 @@ static int rx_sink(uint8_t c, uint32_t t)
 {
   BaseType_t woken = pdFALSE;
   rx_item_t x = {c, t};
+  uint32_t m = k_lock();
   int ok = xQueueSendFromISR(q_rx, &x, &woken) == pdTRUE;
+  k_unlock(m);
   portYIELD_FROM_ISR(woken);
   return ok;
 }
@@ -205,7 +231,9 @@ static int rx_take(uint8_t *c, uint32_t *t)
 static void btn_isr(void)
 {
   BaseType_t woken = pdFALSE;
+  uint32_t m = k_lock();
   vTaskNotifyGiveFromISR(h[T_BTN], &woken);
+  k_unlock(m);
   portYIELD_FROM_ISR(woken);
 }
 
@@ -438,8 +466,7 @@ void os_main(void)
   tx_lock = xSemaphoreCreateMutex();
   q_rx = xQueueCreate(RX_Q, sizeof(rx_item_t));
   for (int i = 0; i < T_N; i++)
-    if (xTaskCreate(spec[i].f, spec[i].name, spec[i].words, NULL, spec[i].prio, &h[i]) != pdPASS)
-      out("OS task_failed name=%s\r\n", spec[i].name);
+    xTaskCreate(spec[i].f, spec[i].name, spec[i].words, NULL, spec[i].prio, &h[i]);
   ob.i2c.write = i2c_w;
   ob.i2c.read = i2c_r;
   ob.write = tx;

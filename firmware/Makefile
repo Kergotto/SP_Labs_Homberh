@@ -59,7 +59,7 @@ $(VENDOR_C): $(BUILD)/%.o: %.c
 # справжні – в Os/os.c
 $(BUILD)/$(PORT)/port.o: CFLAGS += -DSysTick_Handler=xPortSysTickHandler
 $(BUILD)/$(PORT)/portasm.o: CFLAGS += -DPendSV_Handler=xPortPendSVHandler
-LDFLAGS += -Wl,--wrap=vPortEnterCritical,--wrap=vPortExitCritical
+LDFLAGS += -Wl,--wrap=vPortEnterCritical,--wrap=vPortExitCritical,--wrap=vTaskSwitchContext
 
 # версія прошивки і параметри ядра змінюються без зміни файлів
 $(BUILD)/Os/os.o $(BUILD)/$(RTOS)/tasks.o $(BUILD)/$(RTOS)/portable/MemMang/heap_1.o $(BUILD)/$(PORT)/port.o $(BUILD)/$(PORT)/portasm.o: FORCE
