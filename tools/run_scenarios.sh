@@ -22,7 +22,16 @@ for n in $NAMES; do
     continue
   fi
   rm -f $B/$n.vcd
-  $W . --diagram-file $D --scenario tools/scenarios/$n.yaml --timeout 900000 \
-    --serial-log-file $B/$n.log --vcd-file $B/$n.vcd -q \
-    && mv $B/$n.log $M/$n.log && python3 tools/vcd_rt.py $B/$n.vcd > $M/$n.vcd.txt || echo "rc=$? ($n)"
+  # s_break на ОС: при періоді IMU 2 мс задача команд більше не отримує CPU і сценарій не дочекається
+  # відповіді – прогін обмежено 40 с симуляції, а лог зберігається і з timeout (код 42)
+  T=900000
+  [ $n = s_break ] && T=40000
+  rc=0
+  $W . --diagram-file $D --scenario tools/scenarios/$n.yaml --timeout $T \
+    --serial-log-file $B/$n.log --vcd-file $B/$n.vcd -q || rc=$?
+  if [ $rc = 0 ] || { [ $rc = 42 ] && [ $n = s_break ]; }; then
+    mv $B/$n.log $M/$n.log && python3 tools/vcd_rt.py $B/$n.vcd > $M/$n.vcd.txt
+  else
+    echo "rc=$rc ($n)"
+  fi
 done

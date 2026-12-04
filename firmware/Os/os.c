@@ -67,13 +67,14 @@ uint32_t os_us(void)
 }
 
 /* Wokwi (C031) не маскує SysTick і PendSV через PRIMASK, тож критична секція ядра ще й вимикає
-   переривання в NVIC, а SysTick/PendSV усередині відкладаються до виходу. На МК їх блокує PRIMASK */
+   переривання в NVIC, а тік ядра і PendSV усередині відкладаються до виходу. На МК їх блокує PRIMASK.
+   uwTick росте завжди, інакше cycles() відставав би на період і мітки ISR ішли б назад */
 void __real_vPortEnterCritical(void);
 void __real_vPortExitCritical(void);
 void xPortPendSVHandler(void);
 volatile uint32_t os_crit, os_sv_defer;
 static uint32_t crit_irq;
-static volatile uint8_t tick_defer;
+static volatile uint8_t tick_owed;
 
 void __wrap_vPortEnterCritical(void)
 {
@@ -87,12 +88,12 @@ void __wrap_vPortEnterCritical(void)
 void __wrap_vPortExitCritical(void)
 {
   if (os_crit == 1) {
-    NVIC->ISER[0] = crit_irq;
-    os_crit = 0;
-    if (tick_defer) {
-      tick_defer = 0;
-      SCB->ICSR = SCB_ICSR_PENDSTSET_Msk;
+    while (tick_owed) {
+      tick_owed--;
+      xPortSysTickHandler();
     }
+    os_crit = 0;
+    NVIC->ISER[0] = crit_irq;
     if (os_sv_defer) {
       os_sv_defer = 0;
       SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;
@@ -132,12 +133,12 @@ void SysTick_Handler(void)
     HAL_IncTick();
     return;
   }
-  if (os_crit) {
-    tick_defer = 1;
-    return;
-  }
   uint32_t v0 = SysTick->VAL;
   uwTick += 1000u / configTICK_RATE_HZ;
+  if (os_crit) {
+    tick_owed++;
+    return;
+  }
   xPortSysTickHandler();
   perf_add(&op_tick, v0 - SysTick->VAL);
 }

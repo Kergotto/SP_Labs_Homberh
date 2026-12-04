@@ -29,14 +29,18 @@ static void write(const char *s, uint32_t n)
    Період SysTick – 1 мс до старту ОС і 1000 / configTICK_RATE_HZ мс після, тому поправка – цілий період */
 static uint32_t tick_now(uint32_t *sub)
 {
-  uint32_t ms, v, load = SysTick->LOAD;
+  uint32_t ms, v, pend, load = SysTick->LOAD;
   do {
     ms = uwTick;
     v = SysTick->VAL;
+    pend = SCB->ICSR & SCB_ICSR_PENDSTSET_Msk;
   } while (ms != uwTick);
-  /* з ISR: SysTick уже перезавантажився, а uwTick ще не збільшено */
-  if ((SCB->ICSR & SCB_ICSR_PENDSTSET_Msk) && v > load / 2)
+  /* SysTick уже перезавантажився, а uwTick ще не збільшено (ISR того ж або вищого пріоритету): VAL читається
+     вдруге, вже з нового періоду. Перевірка лише «VAL > LOAD/2» відставала на період, якщо тік чекав довше */
+  if (pend) {
+    v = SysTick->VAL;
     ms += (load + 1) / CYC_PER_MS;
+  }
   *sub = load - v;
   return ms;
 }
@@ -238,7 +242,7 @@ static uint32_t millis(void)
 
 /* спільні з ISR дані: мітки кнопки читаються в критичній секції */
 static volatile uint32_t btn_t, btn_gap, btn_last_edge, btn_edges;
-static volatile uint8_t btn_pending, btn_high = 1;
+static volatile uint8_t btn_pending, btn_down;
 static int (*rx_sink)(uint8_t c, uint32_t t);
 static void (*btn_hook)(void);
 
@@ -248,41 +252,45 @@ void board_hooks(int (*rx)(uint8_t c, uint32_t t), void (*btn)(void))
   btn_hook = btn;
 }
 
-/* фронти дребезгу йдуть через ~1 мкс, тож до входу в ISR можуть стояти обидва прапорці EXTI і їхній порядок
-   невідомий. Тому спад визначається за рівнем: якщо після попереднього ISR лінія була високою, перший фронт – спад.
-   Рівень, прочитаний в ISR на останньому фронті, буває застарілим – основний цикл уточнює його після 30 мс тиші */
+/* фронти дребезгу йдуть через ~1 мкс, і рівень, прочитаний в ISR, буває застарілим. Тому стан кнопки змінює
+   лише перший фронт після 30 мс тиші: відпущена → натиснута – це натискання. Задача звіряє стан з лінією в тиші */
 void board_btn_irq(void)
 {
   uint32_t t = cycles();
   EXTI->RPR1 = BTN_MODE_Pin;
   EXTI->FPR1 = BTN_MODE_Pin;
-  int fall = btn_high && !btn_pending;
-  if (fall) {
+  int press = 0;
+  if ((int32_t)(t - btn_last_edge) > (int32_t)(SystemCoreClock / 1000u * 30u)) {
+    btn_down ^= 1;
+    press = btn_down && !btn_pending;
+  }
+  if (press) {
     btn_t = t;
     btn_gap = t - btn_last_edge;
     btn_pending = 1;
   }
-  btn_high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
   btn_last_edge = t;
   btn_edges++;
-  if (fall && btn_hook)
+  if (press && btn_hook)
     btn_hook();
 }
 
+/* PRIMASK відновлюється, а не вмикається: виклик буває всередині критичної секції ОС */
 static int btn_take(uint32_t *t, uint32_t *gap)
 {
+  uint32_t m = __get_PRIMASK();
   __disable_irq();
   if (cycles() - btn_last_edge > SystemCoreClock / 1000u * 30u) {
-    uint8_t high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
-    /* фронт, що вже стоїть у прапорцях EXTI, обробить ISR зі старим рівнем */
+    uint8_t down = !(BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin);
+    /* фронт, що вже стоїть у прапорцях EXTI, ще не врахований ISR */
     if (!((EXTI->RPR1 | EXTI->FPR1) & BTN_MODE_Pin))
-      btn_high = high;
+      btn_down = down;
   }
   int p = btn_pending;
   *t = btn_t;
   *gap = btn_gap;
   btn_pending = 0;
-  __enable_irq();
+  __set_PRIMASK(m);
   return p;
 }
 
