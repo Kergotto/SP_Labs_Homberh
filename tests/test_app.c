@@ -6,6 +6,8 @@
 #include "selftest.h"
 
 #define CYC_MS 48000u
+/* сторінка: 4 байти команд + 16 транзакцій по 1 + 8 байтів даних */
+#define PAGE_BYTES (4 + (SSD1306_W / SSD1306_CHUNK) * (1 + SSD1306_CHUNK))
 
 static app_t a;
 
@@ -55,7 +57,7 @@ static void test_selftest_all_pass(void)
   TEST_ASSERT_EQUAL_INT(0, r.fail);
   TEST_ASSERT_EQUAL_INT(8, r.pass);
   TEST_ASSERT_EQUAL_HEX8(0x01, fb.mpu_regs[MPU_PWR_MGMT_1]);
-  TEST_ASSERT_EQUAL_UINT32(26 + 8 * (4 + 129), fb.oled_bytes);
+  TEST_ASSERT_EQUAL_UINT32(26 + 8 * PAGE_BYTES, fb.oled_bytes);
   TEST_ASSERT_EQUAL_UINT16(1500, fb.pwm[0]);
   TEST_ASSERT_TRUE(a.oled_ok && a.sd_ok);
   TEST_ASSERT_NOT_NULL(strstr(fb.out, "SELFTEST END fail=0 pass=8"));
@@ -194,6 +196,8 @@ static void test_record_and_playback(void)
   fake_board_accel(0, 0, 16384);
   run_ms(1000);
   app_set_mode(&a, MODE_PLAY);
+  TEST_ASSERT_EQUAL_INT(MODE_REC, a.rmode);
+  run_ms(50);
   TEST_ASSERT_EQUAL_UINT32(2, a.op_sd_w.n);
   TEST_ASSERT_TRUE(a.play_ok);
   run_ms(100);
@@ -219,14 +223,15 @@ static void test_play_without_recording_and_scan_reasons(void)
 
   uint32_t samples;
   rec_check_t why;
-  rec_begin(&a.blk, 7, 0);
+  rec_block_t *b = &a.blk[1];
+  rec_begin(b, 7, 0);
   for (int i = 0; i < REC_PER_BLOCK; i++)
-    rec_add(&a.blk, 1, 2);
-  rec_seal(&a.blk);
-  sd_write_block(&a.sd, REC_LBA0, (const uint8_t *)&a.blk);
-  a.blk.seq = 5;
-  rec_seal(&a.blk);
-  sd_write_block(&a.sd, REC_LBA0 + 1, (const uint8_t *)&a.blk);
+    rec_add(b, 1, 2);
+  rec_seal(b);
+  sd_write_block(&a.sd, REC_LBA0, (const uint8_t *)b);
+  b->seq = 5;
+  rec_seal(b);
+  sd_write_block(&a.sd, REC_LBA0 + 1, (const uint8_t *)b);
   TEST_ASSERT_EQUAL_INT(1, app_rec_scan(&a, &samples, &why));
   TEST_ASSERT_EQUAL_INT(REC_BAD_SEQ, why);
   fake_sd.dead = 1;
@@ -238,8 +243,9 @@ static void test_record_stops_when_full(void)
 {
   boot();
   app_set_mode(&a, MODE_REC);
+  run_ms(1);
   a.seq = REC_MAX_BLOCKS - 1;
-  a.blk.seq = a.seq;
+  a.blk[a.cur].seq = a.seq;
   run_ms(2520);
   TEST_ASSERT_TRUE(a.rec_full);
   uint32_t n = a.rec_samples;
@@ -248,19 +254,19 @@ static void test_record_stops_when_full(void)
   TEST_ASSERT_EQUAL_STRING("SD FULL", a.ui[3]);
 }
 
-/* лише змінені рядки дисплея: сторінка = 4 байти команд + 129 байтів даних */
+/* лише змінені рядки дисплея */
 static void test_oled_redraws_changed_lines_only(void)
 {
   boot();
   uint32_t b0 = fb.oled_bytes;
   run_ms(150);
-  TEST_ASSERT_EQUAL_UINT32(4 * (4 + 129), fb.oled_bytes - b0);
+  TEST_ASSERT_EQUAL_UINT32(4 * PAGE_BYTES, fb.oled_bytes - b0);
   b0 = fb.oled_bytes;
   run_ms(300);
   TEST_ASSERT_EQUAL_UINT32(0, fb.oled_bytes - b0);
   fb.mpu_fail_reads = 1000000;
   run_ms(100);
-  TEST_ASSERT_EQUAL_UINT32(4 + 129, fb.oled_bytes - b0);
+  TEST_ASSERT_EQUAL_UINT32(PAGE_BYTES, fb.oled_bytes - b0);
   TEST_ASSERT_EQUAL_STRING("IMU FAIL", a.ui[3]);
   fb.mpu_fail_reads = 0;
   a.sd_ok = 0;
@@ -346,6 +352,60 @@ static void test_load_and_missed_deadlines_are_counted(void)
   TEST_ASSERT_TRUE(a.s_imu.jmax >= (int32_t)(20 * CYC_MS));
 }
 
+static int ext_calls;
+
+static int test_ext(app_t *ap, const char *cmd, const char *arg, const char *arg2)
+{
+  (void)ap;
+  (void)arg;
+  (void)arg2;
+  ext_calls++;
+  return !strcmp(cmd, "os");
+}
+
+/* кроки задач ОС: джитер у момент пробудження, пропуски між пробудженнями, SD у своїй задачі */
+static void test_rtos_task_steps(void)
+{
+  boot();
+  for (int i = 0; i < 5; i++) {
+    fb.cyc += 10 * CYC_MS;
+    app_imu_step(&a, fb.cyc);
+  }
+  fb.cyc += 32 * CYC_MS;
+  app_imu_step(&a, fb.cyc);
+  TEST_ASSERT_EQUAL_UINT32(2, a.s_imu.missed);
+  TEST_ASSERT_EQUAL_INT32(22 * CYC_MS, a.s_imu.jmax);
+
+  app_rec_step(&a, fb.cyc);
+  TEST_ASSERT_EQUAL_UINT32(0, a.s_rec.n);
+  app_set_mode(&a, MODE_REC);
+  fb.cyc += CYC_MS;
+  app_rec_step(&a, fb.cyc);
+  TEST_ASSERT_EQUAL_INT(MODE_REC, a.rmode);
+  TEST_ASSERT_EQUAL_UINT32(1, a.rec_samples);
+  /* задача SD не виконується: перший блок чекає, другий заповнюється, далі відліки губляться */
+  for (int i = 0; i < 2 * REC_PER_BLOCK; i++) {
+    fb.cyc += 20 * CYC_MS;
+    app_rec_step(&a, fb.cyc);
+  }
+  TEST_ASSERT_TRUE(a.sdr.busy);
+  TEST_ASSERT_EQUAL_UINT32(1, a.rec_lost);
+  TEST_ASSERT_EQUAL_UINT32(0, a.s_rec.missed);
+  app_sd_step(&a);
+  TEST_ASSERT_FALSE(a.sdr.busy);
+  TEST_ASSERT_EQUAL_UINT32(1, a.op_sd_w.n);
+
+  a.cmd_ext = test_ext;
+  fake_board_out_clear();
+  fb.rx = "os\nstatus\n";
+  fb.rx_pos = 0;
+  app_cmd_step(&a);
+  TEST_ASSERT_EQUAL_INT(2, ext_calls);
+  TEST_ASSERT_NULL(strstr(fb.out, "ERR"));
+  TEST_ASSERT_NOT_NULL(strstr(fb.out, "STATUS mode=REC"));
+  TEST_ASSERT_EQUAL_INT(0, fb.crit);
+}
+
 void run_app(void)
 {
   RUN_TEST(test_selftest_all_pass);
@@ -364,4 +424,5 @@ void run_app(void)
   RUN_TEST(test_commands);
   RUN_TEST(test_event_log_keeps_last_entries);
   RUN_TEST(test_load_and_missed_deadlines_are_counted);
+  RUN_TEST(test_rtos_task_steps);
 }

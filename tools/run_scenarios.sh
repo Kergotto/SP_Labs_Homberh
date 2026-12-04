@@ -1,10 +1,10 @@
 #!/bin/sh
-# запуск сценаріїв ЛР3: UART-лог і підсумок VCD → docs/metrics/, повний VCD → firmware/build/
-# використання: sh tools/run_scenarios.sh [s1_idle s2_nominal ...]
+# запуск сценаріїв ЛР3/ЛР4: UART-лог і підсумок VCD → docs/metrics/, повний VCD → firmware/build/
+# використання: [M=docs/metrics/lab4] sh tools/run_scenarios.sh [s1_idle s2_nominal ...]
 set -e
 W=${WOKWI:-$(command -v wokwi-cli || echo "$HOME/.wokwi/bin/wokwi-cli")}
 B=firmware/build
-M=docs/metrics
+M=${M:-docs/metrics}
 mkdir -p $M
 python3 tools/scenarios.py
 python3 tools/probe_setup.py diagram.json $B/diagram_rt.json rt

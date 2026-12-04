@@ -423,4 +423,6 @@ steps:
   - wait-serial: 'STATS END'
   - write-serial: [101, 118, 116, 10]
   - wait-serial: 'EVT END'
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
   - delay: 100ms

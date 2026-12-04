@@ -135,7 +135,7 @@ def field(line, key):
 
 def summary(log, out):
     lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
-    fw = next((l.split("fw=")[1] for l in lines if l.startswith("Motion-Mirroring")), "?")
+    fw = next((l.split("fw=")[1].split()[0] for l in lines if l.startswith("Motion-Mirroring")), "?")
     boots = sum(l.startswith("Motion-Mirroring") for l in lines)
     ts = [field(l, "t_ms") for l in lines if l.startswith("T t_ms=")]
     gaps = [b - a for a, b in zip(ts, ts[1:])]

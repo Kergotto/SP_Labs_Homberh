@@ -6,6 +6,7 @@
 #define SSD1306_ADDR  0x3C
 #define SSD1306_W     128
 #define SSD1306_PAGES 8
+#define SSD1306_CHUNK 8
 
 typedef struct {
   const i2c_bus_t *bus;

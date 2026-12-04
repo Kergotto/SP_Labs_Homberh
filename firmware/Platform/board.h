@@ -37,11 +37,15 @@ typedef struct {
   void (*mem)(board_mem_t *m);
   /* скидання MCU посеред наступного блоку SD – імітація зникнення живлення */
   void (*fault_sd_reset)(void);
+  /* критична секція для даних, які пишуть кілька задач */
+  void (*crit)(int on);
   uint32_t sysclk_hz;
 } board_t;
 
 #define ADC_ERROR 0xFFFF
 
 const board_t *board_init(void);
+/* для ОС: байт UART з ISR (0 – черга повна) і натискання з ISR */
+void board_hooks(int (*rx)(uint8_t c, uint32_t t), void (*btn)(void));
 
 #endif

@@ -17,7 +17,7 @@ image:
 FW_REV := $(shell git describe --always --dirty --abbrev=7 2>/dev/null || echo unknown)
 
 build:
-	$(DOCKER) make -C firmware -j4 all FW_REV=$(FW_REV)
+	$(DOCKER) make -C firmware -j4 all FW_REV=$(FW_REV) $(foreach v,OS_TICK_HZ OS_HEAP OS_STACK_CHECK,$(if $($(v)),$(v)=$($(v))))
 
 # Форма B: «прошивка» = запуск симулятора Wokwi з новим ELF; PASS – самотест без жодного FAIL
 flash: build

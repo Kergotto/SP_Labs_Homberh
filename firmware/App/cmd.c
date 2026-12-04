@@ -72,6 +72,8 @@ void cmd_exec(app_t *a, char *line)
   a->cmds++;
   app_evt(a, EVT_CMD, (uint16_t)a->cmds);
   char *cmd = word(&line), *arg = word(&line), *arg2 = word(&line);
+  if (cmd && a->cmd_ext && a->cmd_ext(a, cmd, arg, arg2))
+    return;
   if (!cmd) {
     out("ERR unknown\r\n");
   } else if (!strcmp(cmd, "status")) {

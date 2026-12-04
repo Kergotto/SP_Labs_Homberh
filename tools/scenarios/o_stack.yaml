@@ -1,0 +1,14 @@
+name: o_stack
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
+  - write-serial: [102, 97, 117, 108, 116, 32, 115, 116, 97, 99, 107, 10]
+  - delay: 1500ms
+  - write-serial: [115, 116, 97, 116, 117, 115, 10]
+  - delay: 200ms
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'

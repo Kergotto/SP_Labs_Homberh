@@ -84,12 +84,13 @@ static void t_oled(app_t *a, selftest_result_t *r)
 
 static void t_sd(app_t *a, selftest_result_t *r)
 {
-  static uint8_t wr[SD_BLOCK], rd[SD_BLOCK];
+  /* буфери журналу до старту задач вільні */
+  uint8_t *wr = (uint8_t *)&a->blk[0], *rd = (uint8_t *)&a->blk[1];
   char kv[100];
   int same = 0;
   for (int i = 0; i < SD_BLOCK; i++)
     wr[i] = (uint8_t)(i * 7 + 3);
-  memset(rd, 0, sizeof rd);
+  memset(rd, 0, SD_BLOCK);
   status_t s = sd_init(&a->sd);
   if (s == ST_OK)
     s = sd_write_block(&a->sd, SELFTEST_SD_LBA, wr);

@@ -1,7 +1,6 @@
 #include <string.h>
 #include "app.h"
 #include "fmt.h"
-#include "selftest.h"
 #include "teleop.h"
 
 extern const char fw_rev[];
@@ -42,7 +41,12 @@ uint32_t app_us(app_t *a)
 
 void app_evt(app_t *a, uint16_t id, uint16_t arg)
 {
-  a->evt[a->evt_n++ % APP_EVT_N] = (app_evt_t){app_us(a), id, arg};
+  uint32_t t = app_us(a);
+  if (a->b->crit)
+    a->b->crit(1);
+  a->evt[a->evt_n++ % APP_EVT_N] = (app_evt_t){t, id, arg};
+  if (a->b->crit)
+    a->b->crit(0);
 }
 
 const char *app_mode_str(app_mode_t m)
@@ -61,14 +65,17 @@ static int16_t clamp16(int32_t v)
   return (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
 }
 
-static status_t sd_io(app_t *a, int write, uint16_t seq)
+/* бар'єр компілятора: буфер блоку передається між задачами через sdr.busy */
+#define BARRIER() __asm__ volatile("" ::: "memory")
+
+static status_t sd_io(app_t *a, int write, uint8_t buf, uint16_t seq)
 {
   perf_stat_t *st = write ? &a->op_sd_w : &a->op_sd_r;
   app_evt(a, write ? EVT_SD_W : EVT_SD_R, seq);
   a->b->probe(PROBE_LONG, 1);
   uint32_t t = a->b->cycles();
-  status_t s = write ? sd_write_block(&a->sd, REC_LBA0 + seq, (const uint8_t *)&a->blk)
-                     : sd_read_block(&a->sd, REC_LBA0 + seq, (uint8_t *)&a->blk);
+  status_t s = write ? sd_write_block(&a->sd, REC_LBA0 + seq, (const uint8_t *)&a->blk[buf])
+                     : sd_read_block(&a->sd, REC_LBA0 + seq, (uint8_t *)&a->blk[buf]);
   perf_add(st, a->b->cycles() - t);
   a->b->probe(PROBE_LONG, 0);
   app_evt(a, write ? EVT_SD_W_DONE : EVT_SD_R_DONE, (uint16_t)-s);
@@ -76,70 +83,103 @@ static status_t sd_io(app_t *a, int write, uint16_t seq)
   return s;
 }
 
-static void rec_write(app_t *a)
+/* 0 – попередній запит ще виконується */
+static int sd_submit(app_t *a, int write, uint8_t buf, uint16_t seq)
 {
-  rec_seal(&a->blk);
-  sd_io(a, 1, a->seq);
+  if (a->sdr.busy)
+    return 0;
+  a->sdr.write = (uint8_t)write;
+  a->sdr.buf = buf;
+  a->sdr.seq = seq;
+  BARRIER();
+  a->sdr.busy = 1;
+  if (a->kick)
+    a->kick();
+  return 1;
+}
+
+void app_sd_step(app_t *a)
+{
+  if (!a->sdr.busy)
+    return;
+  a->sdr.st = sd_io(a, a->sdr.write, a->sdr.buf, a->sdr.seq);
+  BARRIER();
+  a->sdr.busy = 0;
+}
+
+static int rec_write(app_t *a)
+{
+  rec_seal(&a->blk[a->cur]);
+  if (!sd_submit(a, 1, a->cur, a->seq))
+    return 0;
   if (++a->seq >= REC_MAX_BLOCKS) {
     a->rec_full = 1;
     app_evt(a, EVT_REC_FULL, a->seq);
   } else {
-    rec_begin(&a->blk, a->rec_id, a->seq);
+    a->cur ^= 1;
+    rec_begin(&a->blk[a->cur], a->rec_id, a->seq);
   }
-}
-
-/* seq 0 задає ідентифікатор запису, наступні блоки мають його повторити */
-static int play_load(app_t *a, uint16_t seq)
-{
-  if (sd_io(a, 0, seq) != ST_OK)
-    return 0;
-  if (seq == 0)
-    a->rec_id = a->blk.id;
-  return rec_check(&a->blk, a->rec_id, seq) == REC_OK;
+  return 1;
 }
 
 int app_rec_scan(app_t *a, uint32_t *samples, rec_check_t *why)
 {
   int n = 0;
+  rec_block_t *b = &a->blk[0];
   *samples = 0;
   *why = REC_OK;
   for (uint16_t seq = 0; seq < REC_MAX_BLOCKS; seq++) {
-    if (sd_read_block(&a->sd, REC_LBA0 + seq, (uint8_t *)&a->blk) != ST_OK) {
+    if (sd_read_block(&a->sd, REC_LBA0 + seq, (uint8_t *)b) != ST_OK) {
       *why = REC_IO;
       break;
     }
     if (seq == 0)
-      a->rec_id = a->blk.id;
-    if ((*why = rec_check(&a->blk, a->rec_id, seq)) != REC_OK)
+      a->rec_id = b->id;
+    if ((*why = rec_check(b, a->rec_id, seq)) != REC_OK)
       break;
     n++;
-    *samples += a->blk.n;
-    if (a->blk.n < REC_PER_BLOCK)
+    *samples += b->n;
+    if (b->n < REC_PER_BLOCK)
       break;
   }
   return n;
 }
 
+/* лише прапорець: перехід виконує задача запису, коли SD вільна */
 void app_set_mode(app_t *a, app_mode_t m)
 {
   if (m == a->mode)
     return;
-  if (a->mode == MODE_REC && a->sd_ok && !a->rec_full && a->blk.n)
-    rec_write(a);
   a->mode = m;
   sched_restart(&a->s_rec, a->b->cycles());
-  if (m == MODE_REC) {
+  app_evt(a, EVT_MODE, m);
+}
+
+/* 0 – ще чекаємо SD (запис неповного блоку) */
+static int rec_apply(app_t *a)
+{
+  if (a->sdr.busy)
+    return 0;
+  if (a->rmode == MODE_REC && a->sd_ok && !a->rec_full && a->blk[a->cur].n) {
+    rec_write(a);
+    return 0;
+  }
+  a->rmode = a->mode;
+  if (a->rmode == MODE_REC) {
     a->rec_id = (uint16_t)(a->b->cycles() | 1);
     a->seq = 0;
+    a->cur = 0;
     a->rec_full = 0;
     a->rec_samples = 0;
-    rec_begin(&a->blk, a->rec_id, 0);
-  } else if (m == MODE_PLAY) {
+    rec_begin(&a->blk[0], a->rec_id, 0);
+  } else if (a->rmode == MODE_PLAY) {
     a->seq = a->play_i = 0;
+    a->cur = 0;
     a->play_samples = 0;
-    a->play_ok = a->sd_ok && play_load(a, 0);
+    a->play_ok = 0;
+    a->play_wait = (uint8_t)(a->sd_ok && sd_submit(a, 0, 0, 0));
   }
-  app_evt(a, EVT_MODE, m);
+  return 1;
 }
 
 static void imu_task(app_t *a)
@@ -195,27 +235,49 @@ static void rec_task(app_t *a)
 {
   if (a->rec_full || !a->sd_ok)
     return;
+  /* блок заповнено, а попередній ще пишеться: відлік втрачено */
+  if (a->blk[a->cur].n == REC_PER_BLOCK && !rec_write(a)) {
+    a->rec_lost++;
+    return;
+  }
   a->rec_samples++;
-  if (rec_add(&a->blk, clamp16((a->pitch_m - a->pitch_off) / 10), clamp16((a->roll_m - a->roll_off) / 10)))
+  if (rec_add(&a->blk[a->cur], clamp16((a->pitch_m - a->pitch_off) / 10), clamp16((a->roll_m - a->roll_off) / 10)))
     rec_write(a);
 }
 
+/* blk[cur] відтворюється, наступний блок (або нульовий після останнього) читається в blk[cur ^ 1] */
 static void play_task(app_t *a)
 {
+  if (a->play_wait) {
+    if (a->sdr.busy) {
+      a->play_under += a->play_ok;
+      return;
+    }
+    a->play_wait = 0;
+    rec_block_t *b = &a->blk[a->cur];
+    if (a->seq == 0)
+      a->rec_id = b->id;
+    if (a->sdr.st != ST_OK || rec_check(b, a->rec_id, a->seq) != REC_OK) {
+      a->play_ok = 0;
+      if (a->seq)
+        a->play_wait = (uint8_t)sd_submit(a, 0, a->cur, a->seq = 0);
+      return;
+    }
+    a->play_ok = 1;
+    sd_submit(a, 0, a->cur ^ 1, b->n == REC_PER_BLOCK && a->seq + 1 < REC_MAX_BLOCKS ? a->seq + 1 : 0);
+  }
   if (!a->play_ok)
     return;
-  servo_set_deg(&a->pan, to_deg(a->blk.s[a->play_i][1], 100));
-  servo_set_deg(&a->tilt, to_deg(a->blk.s[a->play_i][0], 100));
+  rec_block_t *b = &a->blk[a->cur];
+  servo_set_deg(&a->pan, to_deg(b->s[a->play_i][1], 100));
+  servo_set_deg(&a->tilt, to_deg(b->s[a->play_i][0], 100));
   a->play_samples++;
-  if (++a->play_i < a->blk.n)
+  if (++a->play_i < b->n)
     return;
   a->play_i = 0;
-  if (a->blk.n == REC_PER_BLOCK && a->seq + 1 < REC_MAX_BLOCKS && play_load(a, (uint16_t)(a->seq + 1))) {
-    a->seq++;
-    return;
-  }
-  a->seq = 0;
-  a->play_ok = play_load(a, 0);
+  a->seq = a->sdr.seq;
+  a->cur ^= 1;
+  a->play_wait = 1;
 }
 
 static void ui_lines(app_t *a, char l[UI_LINES][UI_COLS + 1])
@@ -230,7 +292,7 @@ static void ui_lines(app_t *a, char l[UI_LINES][UI_COLS + 1])
   else if (a->mode == MODE_REC)
     fmt_sn(l[3], UI_COLS + 1, a->rec_full ? "SD FULL" : "SD REC %luS", (unsigned long)a->rec_samples / 50);
   else if (a->mode == MODE_PLAY)
-    fmt_sn(l[3], UI_COLS + 1, a->play_ok ? "SD PLAY %luS" : "SD EMPTY", (unsigned long)a->play_samples / 50);
+    fmt_sn(l[3], UI_COLS + 1, a->play_ok || a->play_wait ? "SD PLAY %luS" : "SD EMPTY", (unsigned long)a->play_samples / 50);
   else
     fmt_sn(l[3], UI_COLS + 1, "SD OK");
 }
@@ -323,30 +385,44 @@ static void account(app_t *a, perf_stat_t *st, uint32_t t0)
   a->busy += d;
 }
 
-void app_poll(app_t *a)
+static void imu_run(app_t *a, uint32_t t0)
+{
+  imu_task(a);
+  account(a, &a->st_imu, t0);
+}
+
+static void rec_run(app_t *a, uint32_t t0)
+{
+  if (a->rmode == a->mode || rec_apply(a)) {
+    if (a->rmode == MODE_REC)
+      rec_task(a);
+    else if (a->rmode == MODE_PLAY)
+      play_task(a);
+  }
+  account(a, &a->st_rec, t0);
+}
+
+void app_imu_step(app_t *a, uint32_t now)
+{
+  sched_mark(&a->s_imu, now);
+  imu_run(a, now);
+}
+
+void app_rec_step(app_t *a, uint32_t now)
+{
+  if (a->mode == MODE_LIVE && a->rmode == MODE_LIVE)
+    return;
+  sched_mark(&a->s_rec, now);
+  rec_run(a, now);
+}
+
+void app_ui_step(app_t *a)
 {
   const board_t *b = a->b;
-  uint32_t t0 = b->cycles(), t = t0;
-
-  if (btn_task(a))
-    account(a, &a->st_btn, t);
-  t = b->cycles();
-  if (cmd_feed(a))
-    account(a, &a->st_cmd, t);
-  if (sched_due(&a->s_imu, t = b->cycles())) {
-    imu_task(a);
-    account(a, &a->st_imu, t);
-  }
+  uint32_t t;
   if (sched_due(&a->s_pot, t = b->cycles())) {
     pot_task(a);
     account(a, &a->st_pot, t);
-  }
-  if (a->mode != MODE_LIVE && sched_due(&a->s_rec, t = b->cycles())) {
-    if (a->mode == MODE_REC)
-      rec_task(a);
-    else
-      play_task(a);
-    account(a, &a->st_rec, t);
   }
   if (sched_due(&a->s_oled, t = b->cycles())) {
     oled_task(a);
@@ -358,6 +434,37 @@ void app_poll(app_t *a)
   }
   if (sched_due(&a->s_led, b->cycles()))
     led_task(a);
+}
+
+void app_btn_step(app_t *a)
+{
+  uint32_t t = a->b->cycles();
+  if (btn_task(a))
+    account(a, &a->st_btn, t);
+}
+
+void app_cmd_step(app_t *a)
+{
+  uint32_t t;
+  while (t = a->b->cycles(), cmd_feed(a))
+    account(a, &a->st_cmd, t);
+}
+
+void app_poll(app_t *a)
+{
+  const board_t *b = a->b;
+  uint32_t t0 = b->cycles(), t;
+
+  app_btn_step(a);
+  t = b->cycles();
+  if (cmd_feed(a))
+    account(a, &a->st_cmd, t);
+  if (sched_due(&a->s_imu, t = b->cycles()))
+    imu_run(a, t);
+  if ((a->mode != MODE_LIVE || a->rmode != MODE_LIVE) && sched_due(&a->s_rec, t = b->cycles()))
+    rec_run(a, t);
+  app_sd_step(a);
+  app_ui_step(a);
 
   t = b->cycles();
   perf_add(&a->st_loop, t - t0);
@@ -374,7 +481,7 @@ void app_poll(app_t *a)
   }
 }
 
-static void stat_line(const app_t *a, const char *kind, const perf_stat_t *s)
+void app_stat_line(const app_t *a, const char *kind, const perf_stat_t *s)
 {
   out("%s name=%s n=%lu min_us=%lu avg_us=%lu max_us=%lu\r\n", kind, s->name, (unsigned long)s->n,
          (unsigned long)(s->min / a->cpu), (unsigned long)(perf_avg(s) / a->cpu), (unsigned long)(s->max / a->cpu));
@@ -401,11 +508,11 @@ void app_stats(app_t *a)
   a->b->mem(&m);
   out("STATS fw=%s t_ms=%lu mode=%s\r\n", fw_rev, (unsigned long)a->b->millis(), app_mode_str(a->mode));
   for (unsigned i = 0; i < sizeof task / sizeof *task; i++)
-    stat_line(a, "STAT", task[i]);
+    app_stat_line(a, "STAT", task[i]);
   for (unsigned i = 0; i < sizeof op / sizeof *op; i++)
-    stat_line(a, "OP", op[i]);
-  stat_line(a, "LAT", &a->lat_btn);
-  stat_line(a, "LAT", &a->lat_cmd);
+    app_stat_line(a, "OP", op[i]);
+  app_stat_line(a, "LAT", &a->lat_btn);
+  app_stat_line(a, "LAT", &a->lat_cmd);
   for (unsigned i = 0; i < sizeof jit / sizeof *jit; i++)
     jit_line(a, jit[i]);
   out("LOAD last=%u min=%u max=%u\r\n", a->load, a->load_min, a->load_max);
@@ -414,6 +521,7 @@ void app_stats(app_t *a)
          (unsigned long)a->cmds);
   out("BTN edges=%lu ok=%lu ignored=%lu\r\n", (unsigned long)(c.btn_edges - a->cnt0.btn_edges),
          (unsigned long)a->btn_ok, (unsigned long)a->btn_ignored);
+  out("REC lost=%lu under=%lu\r\n", (unsigned long)a->rec_lost, (unsigned long)a->play_under);
   out("MEM stack_used=%lu stack_size=%lu heap_arena=%lu heap_used=%lu\r\n", (unsigned long)m.stack_used,
          (unsigned long)m.stack_size, (unsigned long)m.heap_arena, (unsigned long)m.heap_used);
   out("STATS END\r\n");
@@ -431,6 +539,7 @@ void app_stats_reset(app_t *a)
   a->load_min = 100;
   a->load_max = 0;
   a->btn_ok = a->btn_ignored = a->cmds = 0;
+  a->rec_lost = a->play_under = 0;
   a->b->counters(&a->cnt0);
 }
 
@@ -444,18 +553,3 @@ void app_evt_dump(app_t *a)
   out("EVT END n=%lu\r\n", (unsigned long)a->evt_n);
   a->evt_n = 0;
 }
-
-/* GCOVR_EXCL_START нескінченний цикл, перевіряється в Wokwi */
-void app_main(void)
-{
-  static app_t a;
-  app_init(&a, board_init());
-  app_evt(&a, EVT_BOOT, 0);
-  out("\r\nMotion-Mirroring Teleoperator | NUCLEO-C031C6 | fw=%s\r\n", fw_rev);
-  selftest_run(&a);
-  app_evt(&a, EVT_SELFTEST, 0);
-  app_start(&a);
-  for (;;)
-    app_poll(&a);
-}
-/* GCOVR_EXCL_STOP */

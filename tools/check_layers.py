@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Перевірка напрямку залежностей: App -> Devices + board.h, Devices -> лише Devices, Platform -/-> App."""
+"""Перевірка напрямку залежностей: App -> Devices + board.h (без ОС), Devices -> лише Devices, Platform -/-> App, Os."""
 import pathlib
 import re
 import sys
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "firmware")
-hdr = {d: {p.name for p in (root / d).glob("*.h")} for d in ("App", "Devices", "Platform")}
+hdr = {d: {p.name for p in (root / d).glob("*.h")} for d in ("App", "Devices", "Platform", "Os")}
 std_ok = {"stdint.h", "stddef.h", "stdbool.h", "stdarg.h", "stdio.h", "string.h", "stdlib.h"}
 rules = {
     "App": (hdr["App"] | hdr["Devices"] | {"board.h"}, std_ok),
@@ -23,7 +23,7 @@ for layer, (local_ok, sys_ok) in rules.items():
                 continue
             kind, name = m.groups()
             if layer == "Platform":
-                ok = name not in hdr["App"]
+                ok = name not in hdr["App"] | hdr["Os"]
             else:
                 ok = name in (local_ok if kind == '"' else sys_ok)
             if not ok:

@@ -39,14 +39,16 @@ status_t ssd1306_init(const ssd1306_t *d)
   return ssd1306_cmd(d, ssd1306_init_seq, ssd1306_init_len);
 }
 
+/* дані сторінки окремими транзакціями по SSD1306_CHUNK байтів: між ними шину може взяти IMU */
 status_t ssd1306_page(const ssd1306_t *d, uint8_t page, const uint8_t cols[SSD1306_W])
 {
-  uint8_t b[SSD1306_W + 1];
+  uint8_t b[SSD1306_CHUNK + 1];
   uint8_t pos[] = {(uint8_t)(0xB0 | (page & 7)), 0x00, 0x10};
   status_t s = ssd1306_cmd(d, pos, sizeof pos);
-  if (s != ST_OK)
-    return s;
   b[0] = CTRL_DATA;
-  memcpy(b + 1, cols, SSD1306_W);
-  return d->bus->write(d->bus->ctx, d->addr, b, sizeof b);
+  for (uint8_t i = 0; s == ST_OK && i < SSD1306_W; i += SSD1306_CHUNK) {
+    memcpy(b + 1, cols + i, SSD1306_CHUNK);
+    s = d->bus->write(d->bus->ctx, d->addr, b, sizeof b);
+  }
+  return s;
 }

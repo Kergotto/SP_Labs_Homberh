@@ -25,7 +25,10 @@ def load(build):
 
 def main(build, roots):
     frame, calls, files = load(build)
-    platform = [f for f in frame if "/Platform/" in files[f].replace("\\", "/")]
+    # цілі непрямих викликів: функції board_t (Platform без ISR) і обгортки ОС, що їх підміняють
+    os_ind = {"i2c_w", "i2c_r", "tx", "rx_take", "sd_kick", "ext"}
+    platform = [f for f in frame if ("/Platform/" in files[f].replace("\\", "/") and not f.endswith("_irq"))
+                or ("/Os/" in files[f].replace("\\", "/") and f.split(":")[-1] in os_ind)]
     memo, unknown = {}, set()
 
     def depth(f, seen=()):

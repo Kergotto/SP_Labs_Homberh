@@ -53,13 +53,12 @@ void sched_restart(sched_t *t, uint32_t now)
 {
   t->next = now;
   t->last = now - t->period;
+  t->fresh = 1;
 }
 
-int sched_due(sched_t *t, uint32_t now)
+static void jitter(sched_t *t, uint32_t now)
 {
-  if ((int32_t)(now - t->next) < 0)
-    return 0;
-  if (t->n) {
+  if (t->n && !t->fresh) {
     int32_t j = (int32_t)(now - t->last - t->period);
     if (t->n == 1 || j < t->jmin)
       t->jmin = j;
@@ -69,6 +68,22 @@ int sched_due(sched_t *t, uint32_t now)
   }
   t->n++;
   t->last = now;
+  t->fresh = 0;
+}
+
+void sched_mark(sched_t *t, uint32_t now)
+{
+  uint32_t d = now - t->last;
+  if (t->n && !t->fresh && d > t->period + t->period / 2)
+    t->missed += (d + t->period / 2) / t->period - 1;
+  jitter(t, now);
+}
+
+int sched_due(sched_t *t, uint32_t now)
+{
+  if ((int32_t)(now - t->next) < 0)
+    return 0;
+  jitter(t, now);
   t->next += t->period;
   /* без наздоганяння: момент, що минув, поки задача чекала, – пропущений запуск */
   while ((int32_t)(now - t->next) >= 0) {

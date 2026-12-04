@@ -18,6 +18,7 @@ typedef struct {
   uint32_t period, next, last, cpu;
   uint32_t n, missed;
   int32_t jmin, jmax;
+  uint8_t fresh;
   uint32_t hist[PERF_HIST];
 } sched_t;
 
@@ -32,6 +33,8 @@ int sched_due(sched_t *t, uint32_t now);
 void sched_clear(sched_t *t);
 /* перезапуск сітки без пропусків і джитера (задача була вимкнена) */
 void sched_restart(sched_t *t, uint32_t now);
+/* задача ОС: запуск у момент now (після vTaskDelayUntil); пропуски – цілі періоди між запусками */
+void sched_mark(sched_t *t, uint32_t now);
 uint32_t sched_hist_bin(uint32_t abs_us);
 
 #endif

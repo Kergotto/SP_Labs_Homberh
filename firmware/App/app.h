@@ -34,7 +34,16 @@ typedef struct {
   uint16_t id, arg;
 } app_evt_t;
 
+/* запит до задачі SD: його ставить задача запису, виконує задача SD */
 typedef struct {
+  uint8_t busy, write, buf;
+  uint16_t seq;
+  status_t st;
+} app_sdreq_t;
+
+typedef struct app_s app_t;
+
+struct app_s {
   const board_t *b;
   mpu6050_t imu;
   ssd1306_t oled;
@@ -52,10 +61,15 @@ typedef struct {
 
   int oled_ok, sd_ok;
   status_t sd_st;
-  rec_block_t blk;
+  /* подвійний буфер: blk[cur] наповнюється або відтворюється, інший пишеться чи читається */
+  rec_block_t blk[2];
+  uint8_t cur, play_wait;
+  app_mode_t rmode;
+  volatile app_sdreq_t sdr;
+  void (*kick)(void);
   uint16_t rec_id, seq, play_i;
   int rec_full, play_ok;
-  uint32_t rec_samples, play_samples;
+  uint32_t rec_samples, play_samples, rec_lost, play_under;
   char ui[UI_LINES][UI_COLS + 1];
 
   sched_t s_imu, s_pot, s_rec, s_oled, s_tele, s_led;
@@ -73,20 +87,29 @@ typedef struct {
   uint32_t evt_n;
   board_counters_t cnt0;
   uint8_t led_on, led_n;
-} app_t;
+  /* команди ОС: 1 – оброблено; reset спершу проходить через нього */
+  int (*cmd_ext)(app_t *a, const char *cmd, const char *arg, const char *arg2);
+};
 
 void app_init(app_t *a, const board_t *b);
 /* після самотесту: очищення дисплея, перевірка журналу на SD, планувальник */
 void app_start(app_t *a);
-/* один прохід суперциклу */
+/* кроки задач; now – момент пробудження, від нього рахується джитер */
+void app_imu_step(app_t *a, uint32_t now);
+void app_rec_step(app_t *a, uint32_t now);
+void app_sd_step(app_t *a);
+void app_ui_step(app_t *a);
+void app_btn_step(app_t *a);
+void app_cmd_step(app_t *a);
+/* усі кроки по черзі в одному потоці (хостові тести) */
 void app_poll(app_t *a);
-void app_main(void);
 
 uint32_t app_us(app_t *a);
 void app_evt(app_t *a, uint16_t id, uint16_t arg);
 void app_set_mode(app_t *a, app_mode_t m);
 void app_stats(app_t *a);
 void app_stats_reset(app_t *a);
+void app_stat_line(const app_t *a, const char *kind, const perf_stat_t *s);
 void app_evt_dump(app_t *a);
 const char *app_mode_str(app_mode_t m);
 /* перевірка журналу на SD: кількість цілих блоків і причина зупинки */

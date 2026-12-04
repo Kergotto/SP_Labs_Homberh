@@ -26,6 +26,7 @@ typedef struct {
   uint32_t rx_pos;
   board_counters_t cnt;
   int sd_reset_armed;
+  int crit;            /* вкладеність критичної секції, має повертатися до 0 */
   char out[FAKE_OUT];
   uint32_t out_n;
 } fake_board_t;

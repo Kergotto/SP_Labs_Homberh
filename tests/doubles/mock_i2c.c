@@ -2,7 +2,7 @@
 #include "unity.h"
 #include "mock_i2c.h"
 
-#define MAX_EXP 16
+#define MAX_EXP 24
 #define MAX_LEN 132
 
 typedef struct {

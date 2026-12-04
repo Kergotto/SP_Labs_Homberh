@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Генерує сценарії Wokwi для ЛР3 у tools/scenarios/*.yaml."""
+"""Генерує сценарії Wokwi ЛР3 і ЛР4 (o_* – сценарії ОС, розділ 7.2) у tools/scenarios/*.yaml."""
 import math
 import os
 import random
@@ -48,7 +48,12 @@ class S:
         self.until("STATS END")
         self.ser("evt\n")
         self.until("EVT END")
+        self.tasks()
         self.wait(100)
+
+    def tasks(self):
+        self.ser("tasks\n")
+        self.until("TASKS END")
 
     def save(self):
         with open(os.path.join(OUT, self.name + ".yaml"), "w", newline="\n") as f:
@@ -229,8 +234,72 @@ def boot():
     return s
 
 
+# 7.2.1: ui (1) тримає шину 30 мс, cmd (3) крутиться 200 мс, imu (5) чекає на шину
+def inv(lock):
+    s = S("o_inv_" + lock)
+    s.ser(f"lock {lock}\n")
+    s.wait(200)
+    s.ser("reset\n")
+    s.wait(300)
+    for _ in range(5):
+        s.ser("fault inv\n")
+        s.wait(600)
+    s.report()
+    return s
+
+
+# 7.2.2: задача зі стеком 48 слів і буфером 256 Б; o_stack_nochk – збірка OS_STACK_CHECK=0
+def stack(name):
+    s = S(name)
+    s.tasks()
+    s.ser("fault stack\n")
+    s.wait(1500)
+    s.ser("status\n")
+    s.wait(200)
+    s.tasks()
+    return s
+
+
+# 7.2.3: cmd (3) не блокується 3 с, кнопка (6) – посередині
+def starve():
+    s = S("o_starve")
+    s.ser("reset\n")
+    s.wait(300)
+    s.tasks()
+    s.ser("fault spin 3000\n")
+    s.wait(1000)
+    s.press()
+    s.wait(2300)
+    s.tasks()
+    s.report()
+    return s
+
+
+# 7.2.5: черги до вичерпання heap; o_heap_boot – збірка OS_HEAP=4600, задачі не вміщаються на старті
+def heap():
+    s = S("o_heap")
+    s.tasks()
+    s.ser("fault heap\n")
+    s.wait(300)
+    s.ser("status\n")
+    s.wait(300)
+    s.tasks()
+    return s
+
+
+def heap_boot():
+    s = S("o_heap_boot")
+    s.wait(1000)
+    s.ser("status\n")
+    s.wait(200)
+    s.tasks()
+    return s
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, fr, rec60, boot):
+    for f in (idle, nominal, worst, lambda: worst(4, "s3_worst2"), flood, fail, breaking, power, fr, rec60, boot,
+              lambda: worst(3, "s3_100hz"), lambda: inv("sem"), lambda: inv("mutex"), lambda: stack("o_stack"),
+              lambda: stack("o_stack_nochk"), starve, heap, heap_boot):
         sc = f()
         print(f"{sc.name}: {sc.save() / 1000:.1f} s")

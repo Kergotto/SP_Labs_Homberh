@@ -1,0 +1,29 @@
+name: o_inv_sem
+version: 1
+author: lab3
+steps:
+  - wait-serial: 'REC scan'
+  - delay: 300ms
+  - write-serial: [108, 111, 99, 107, 32, 115, 101, 109, 10]
+  - delay: 200ms
+  - write-serial: [114, 101, 115, 101, 116, 10]
+  - delay: 300ms
+  - write-serial: [102, 97, 117, 108, 116, 32, 105, 110, 118, 10]
+  - delay: 600ms
+  - write-serial: [102, 97, 117, 108, 116, 32, 105, 110, 118, 10]
+  - delay: 600ms
+  - write-serial: [102, 97, 117, 108, 116, 32, 105, 110, 118, 10]
+  - delay: 600ms
+  - write-serial: [102, 97, 117, 108, 116, 32, 105, 110, 118, 10]
+  - delay: 600ms
+  - write-serial: [102, 97, 117, 108, 116, 32, 105, 110, 118, 10]
+  - delay: 600ms
+  - write-serial: [13, 10]
+  - delay: 100ms
+  - write-serial: [115, 116, 97, 116, 115, 10]
+  - wait-serial: 'STATS END'
+  - write-serial: [101, 118, 116, 10]
+  - wait-serial: 'EVT END'
+  - write-serial: [116, 97, 115, 107, 115, 10]
+  - wait-serial: 'TASKS END'
+  - delay: 100ms

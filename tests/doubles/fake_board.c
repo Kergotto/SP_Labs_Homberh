@@ -129,6 +129,11 @@ static void fault_sd_reset(void)
   fb.sd_reset_armed = 1;
 }
 
+static void crit(int on)
+{
+  fb.crit += on ? 1 : -1;
+}
+
 board_t fake_board = {
   .i2c = {i2c_w, i2c_r, 0},
   .pwm_pan = {pwm_set, pwm_get, (void *)0},
@@ -146,6 +151,7 @@ board_t fake_board = {
   .counters = counters,
   .mem = mem,
   .fault_sd_reset = fault_sd_reset,
+  .crit = crit,
   .sysclk_hz = 48000000,
 };
 

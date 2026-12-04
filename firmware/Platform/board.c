@@ -2,47 +2,55 @@
 #include "main.h"
 #include "board.h"
 
-extern ADC_HandleTypeDef hadc1;
 extern I2C_HandleTypeDef hi2c1;
 extern SPI_HandleTypeDef hspi1;
 extern TIM_HandleTypeDef htim3;
-extern UART_HandleTypeDef huart2;
 
 #define I2C_TIMEOUT_MS 10
 /* 100 кГц: ~0.09 мс на байт, запас ×3 */
 #define I2C_TIMEOUT_N(n) (I2C_TIMEOUT_MS + (uint32_t)(n) / 4)
 #define SPI_TIMEOUT_MS 10
 #define CYC_PER_MS     48000u
-#define RX_N           64
 #define STACK_PATTERN  0xDEADBEEFu
 
+/* регістрами, як HAL_UART_Transmit: TXE на кожен байт, TC наприкінці; бракувало flash для ядра ОС */
 static void write(const char *s, uint32_t n)
 {
-  HAL_UART_Transmit(&huart2, (const uint8_t *)s, (uint16_t)n, HAL_MAX_DELAY);
+  while (n--) {
+    while (!(USART2->ISR & USART_ISR_TXE_TXFNF)) {
+    }
+    USART2->TDR = (uint8_t)*s++;
+  }
+  while (!(USART2->ISR & USART_ISR_TC)) {
+  }
 }
 
-/* у Cortex-M0+ немає DWT CYCCNT: такти = мілісекунди HAL × 48000 + пройдене в поточному періоді SysTick */
-static uint32_t cycles(void)
+/* у Cortex-M0+ немає DWT CYCCNT: такти = мілісекунди HAL × 48000 + пройдене в поточному періоді SysTick.
+   Період SysTick – 1 мс до старту ОС і 1000 / configTICK_RATE_HZ мс після, тому поправка – цілий період */
+static uint32_t tick_now(uint32_t *sub)
 {
-  uint32_t ms, v;
+  uint32_t ms, v, load = SysTick->LOAD;
   do {
     ms = uwTick;
     v = SysTick->VAL;
   } while (ms != uwTick);
-  /* з ISR вищого пріоритету: SysTick уже перезавантажився, а uwTick ще не збільшено */
-  if ((SCB->ICSR & SCB_ICSR_PENDSTSET_Msk) && v > SysTick->LOAD / 2)
-    ms++;
-  return ms * CYC_PER_MS + (SysTick->LOAD - v);
+  /* з ISR: SysTick уже перезавантажився, а uwTick ще не збільшено */
+  if ((SCB->ICSR & SCB_ICSR_PENDSTSET_Msk) && v > load / 2)
+    ms += (load + 1) / CYC_PER_MS;
+  *sub = load - v;
+  return ms;
+}
+
+static uint32_t cycles(void)
+{
+  uint32_t sub, ms = tick_now(&sub);
+  return ms * CYC_PER_MS + sub;
 }
 
 static uint32_t micros(void)
 {
-  uint32_t ms, v;
-  do {
-    ms = uwTick;
-    v = SysTick->VAL;
-  } while (ms != uwTick);
-  return ms * 1000u + (SysTick->LOAD - v) / (CYC_PER_MS / 1000u);
+  uint32_t sub, ms = tick_now(&sub);
+  return ms * 1000u + sub / (CYC_PER_MS / 1000u);
 }
 
 static void probe(int id, int on)
@@ -92,16 +100,34 @@ static status_t i2c_write(void *ctx, uint8_t addr, const uint8_t *d, uint16_t n)
   return nack ? ST_NACK : ST_OK;
 }
 
+/* та сама послідовність, що в HAL_I2C_Master_Receive: START + читання з AUTOEND, RXNE на кожен байт */
 static status_t i2c_read(void *ctx, uint8_t addr, uint8_t *d, uint16_t n)
 {
-  I2C_HandleTypeDef *h = ctx;
-  HAL_StatusTypeDef s = HAL_I2C_Master_Receive(h, (uint16_t)(addr << 1), d, n, I2C_TIMEOUT_N(n));
-  if (s == HAL_OK)
-    return ST_OK;
-  if (HAL_I2C_GetError(h) & HAL_I2C_ERROR_AF)
-    return ST_NACK;
-  i2c_recover(h->Instance);
-  return s == HAL_TIMEOUT ? ST_TIMEOUT : ST_BUS;
+  I2C_TypeDef *i2c = ((I2C_HandleTypeDef *)ctx)->Instance;
+  uint32_t t0 = HAL_GetTick();
+  uint16_t left = n;
+  while (i2c->ISR & I2C_ISR_BUSY)
+    if (HAL_GetTick() - t0 > I2C_TIMEOUT_MS) {
+      i2c_recover(i2c);
+      return ST_BUS;
+    }
+  i2c->CR2 = (uint32_t)addr << 1 | (uint32_t)n << I2C_CR2_NBYTES_Pos | I2C_CR2_RD_WRN | I2C_CR2_AUTOEND | I2C_CR2_START;
+  for (;;) {
+    uint32_t isr = i2c->ISR;
+    if (left && (isr & I2C_ISR_RXNE)) {
+      *d++ = (uint8_t)i2c->RXDR;
+      left--;
+    } else if (isr & I2C_ISR_STOPF) {
+      break;
+    }
+    if (HAL_GetTick() - t0 > I2C_TIMEOUT_N(n)) {
+      i2c_recover(i2c);
+      return ST_TIMEOUT;
+    }
+  }
+  uint32_t nack = i2c->ISR & I2C_ISR_NACKF;
+  i2c->ICR = I2C_ICR_STOPCF | I2C_ICR_NACKCF;
+  return nack ? ST_NACK : left ? ST_BUS : ST_OK;
 }
 
 static volatile uint8_t sd_reset_armed;
@@ -133,6 +159,14 @@ static void fault_sd_reset(void)
   sd_reset_armed = 1;
 }
 
+static void crit(int on)
+{
+  if (on)
+    __disable_irq();
+  else
+    __enable_irq();
+}
+
 /* TIM3: 48 МГц / (PSC + 1) = 1 МГц, тому CCR – ширина імпульсу в мкс */
 static void pwm_set(void *ctx, uint16_t us)
 {
@@ -144,14 +178,45 @@ static uint16_t pwm_get(void *ctx)
   return (uint16_t)__HAL_TIM_GET_COMPARE(&htim3, (uint32_t)(uintptr_t)ctx);
 }
 
+/* ADC регістрами з тими самими налаштуваннями, що в MX_ADC1_Init (тепер не викликається, firmware.ioc):
+   PCLK/4, 12 біт, канал IN0, 79.5 такту вибірки */
+static int adc_wait(volatile uint32_t *reg, uint32_t mask, uint32_t want)
+{
+  uint32_t t0 = cycles();
+  while ((*reg & mask) != want)
+    if (cycles() - t0 > 2u * CYC_PER_MS)
+      return 0;
+  return 1;
+}
+
+static void adc_init(void)
+{
+  __HAL_RCC_ADC_CLK_ENABLE();
+  ADC1->CFGR2 = ADC_CFGR2_CKMODE_1;
+  ADC1->SMPR = ADC_SMPR_SMP1_2 | ADC_SMPR_SMP1_1;
+  ADC1->CR = ADC_CR_ADVREGEN;
+  /* стабілізація регулятора ADC – 20 мкс (LL_ADC_DELAY_INTERNAL_REGUL_STAB_US) */
+  for (uint32_t t0 = cycles(); cycles() - t0 < 20u * (CYC_PER_MS / 1000u);) {
+  }
+  ADC1->CR |= ADC_CR_ADCAL;
+  adc_wait(&ADC1->CR, ADC_CR_ADCAL, 0);
+  ADC1->ISR = ADC_ISR_CCRDY;
+  ADC1->CHSELR = ADC_CHSELR_CHSEL0;
+  adc_wait(&ADC1->ISR, ADC_ISR_CCRDY, ADC_ISR_CCRDY);
+  ADC1->ISR = ADC_ISR_ADRDY;
+  ADC1->CR |= ADC_CR_ADEN;
+  adc_wait(&ADC1->ISR, ADC_ISR_ADRDY, ADC_ISR_ADRDY);
+}
+
 /* MARK (PA1) = 1 на час перетворення – мітка для логічного аналізатора */
 static uint16_t adc_pot(void)
 {
   uint16_t v = ADC_ERROR;
   HAL_GPIO_WritePin(MARK_GPIO_Port, MARK_Pin, GPIO_PIN_SET);
-  HAL_ADC_Start(&hadc1);
-  if (HAL_ADC_PollForConversion(&hadc1, 2) == HAL_OK)
-    v = (uint16_t)HAL_ADC_GetValue(&hadc1);
+  ADC1->ISR = ADC_ISR_EOC | ADC_ISR_EOS | ADC_ISR_OVR;
+  ADC1->CR |= ADC_CR_ADSTART;
+  if (adc_wait(&ADC1->ISR, ADC_ISR_EOC, ADC_ISR_EOC))
+    v = (uint16_t)ADC1->DR;
   HAL_GPIO_WritePin(MARK_GPIO_Port, MARK_Pin, GPIO_PIN_RESET);
   return v;
 }
@@ -171,9 +236,17 @@ static uint32_t millis(void)
   return HAL_GetTick();
 }
 
-/* спільні з ISR дані: індекси кільця пише лише одна сторона, мітки кнопки читаються в критичній секції */
+/* спільні з ISR дані: мітки кнопки читаються в критичній секції */
 static volatile uint32_t btn_t, btn_gap, btn_last_edge, btn_edges;
 static volatile uint8_t btn_pending, btn_high = 1;
+static int (*rx_sink)(uint8_t c, uint32_t t);
+static void (*btn_hook)(void);
+
+void board_hooks(int (*rx)(uint8_t c, uint32_t t), void (*btn)(void))
+{
+  rx_sink = rx;
+  btn_hook = btn;
+}
 
 /* фронти дребезгу йдуть через ~1 мкс, тож до входу в ISR можуть стояти обидва прапорці EXTI і їхній порядок
    невідомий. Тому спад визначається за рівнем: якщо після попереднього ISR лінія була високою, перший фронт – спад.
@@ -183,7 +256,8 @@ void board_btn_irq(void)
   uint32_t t = cycles();
   EXTI->RPR1 = BTN_MODE_Pin;
   EXTI->FPR1 = BTN_MODE_Pin;
-  if (btn_high && !btn_pending) {
+  int fall = btn_high && !btn_pending;
+  if (fall) {
     btn_t = t;
     btn_gap = t - btn_last_edge;
     btn_pending = 1;
@@ -191,6 +265,8 @@ void board_btn_irq(void)
   btn_high = (BTN_MODE_GPIO_Port->IDR & BTN_MODE_Pin) != 0;
   btn_last_edge = t;
   btn_edges++;
+  if (fall && btn_hook)
+    btn_hook();
 }
 
 static int btn_take(uint32_t *t, uint32_t *gap)
@@ -210,11 +286,6 @@ static int btn_take(uint32_t *t, uint32_t *gap)
   return p;
 }
 
-static struct {
-  uint8_t c;
-  uint32_t t;
-} rx_buf[RX_N];
-static volatile uint8_t rx_head, rx_tail;
 static volatile uint32_t rx_bytes, rx_dropped, rx_ore;
 
 void board_uart_irq(void)
@@ -224,28 +295,13 @@ void board_uart_irq(void)
     rx_ore += (isr & USART_ISR_ORE) != 0;
     USART2->ICR = USART_ICR_ORECF | USART_ICR_FECF | USART_ICR_NECF;
   }
+  /* черга ОС замість кільця; без неї (до старту задач) байт відкидається */
   if (isr & USART_ISR_RXNE_RXFNE) {
-    uint8_t c = (uint8_t)USART2->RDR, h = rx_head, nh = (uint8_t)((h + 1) % RX_N);
+    uint8_t c = (uint8_t)USART2->RDR;
     rx_bytes++;
-    if (nh == rx_tail) {
+    if (!rx_sink || !rx_sink(c, cycles()))
       rx_dropped++;
-      return;
-    }
-    rx_buf[h].c = c;
-    rx_buf[h].t = cycles();
-    rx_head = nh;
   }
-}
-
-static int rx_take(uint8_t *c, uint32_t *t)
-{
-  uint8_t tl = rx_tail;
-  if (tl == rx_head)
-    return 0;
-  *c = rx_buf[tl].c;
-  *t = rx_buf[tl].t;
-  rx_tail = (uint8_t)((tl + 1) % RX_N);
-  return 1;
 }
 
 static void counters(board_counters_t *c)
@@ -293,17 +349,17 @@ static board_t b = {
   .cycles = cycles,
   .probe = probe,
   .btn_take = btn_take,
-  .rx_take = rx_take,
   .counters = counters,
   .mem = mem,
   .fault_sd_reset = fault_sd_reset,
+  .crit = crit,
 };
 
 const board_t *board_init(void)
 {
-  HAL_ADCEx_Calibration_Start(&hadc1);
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
+  adc_init();
+  TIM3->CCER |= TIM_CCER_CC1E | TIM_CCER_CC2E;
+  TIM3->CR1 |= TIM_CR1_CEN;
   b.sysclk_hz = HAL_RCC_GetSysClockFreq();
   USART2->CR1 |= USART_CR1_RXNEIE_RXFNEIE;
   return &b;
