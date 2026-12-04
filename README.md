@@ -35,6 +35,7 @@ make test       # хостові тести і покриття (поріг 85 %
 make capture    # записи аналізатора → docs/captures/ (*.vcd, *.txt, *.timing.txt)
 make monitor    # інтерактивна консоль UART симулятора
 make scenarios  # ЛР3: сценарії S1–S3 і 6.2 → docs/metrics/ (лог UART і підсумок VCD)
+py -3 tools/long_run.py  # ЛР3: годинний прогін у симуляторі VS Code через RFC2217, без хвилин Wokwi CI
 ```
 
 ЛР3: результати – [docs/metrics/results.md](docs/metrics/results.md), реєстр обмежень – [docs/limitations.md](docs/limitations.md), базова лінія для ЛР4 – [docs/baseline-lab4.md](docs/baseline-lab4.md), звіт – [docs/lab3-report.md](docs/lab3-report.md).
